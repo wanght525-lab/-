@@ -1,0 +1,410 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ArrowRight,
+  BatteryCharging,
+  Compass,
+  Factory,
+  FlaskConical,
+  Fuel,
+  Menu,
+  PackageCheck,
+  PenTool,
+  RadioTower,
+  ShieldAlert,
+  ShoppingBag,
+  Truck,
+  Wrench,
+  X,
+} from 'lucide-react';
+import Aurora from './Aurora.jsx';
+import StarBorder from './StarBorder.jsx';
+import TextType from './TextType.jsx';
+import buildingSrc from '../冠德大楼.png';
+
+const navItems = [
+  { label: '首页', id: 'home' },
+  { label: '关于冠德', id: 'about' },
+  { label: '业务介绍', id: 'services' },
+  { label: '最新动态', id: 'news' },
+  { label: '当前工作', id: 'current-work' },
+  { label: '招贤纳士', id: 'careers' },
+  { label: '关于我们', id: 'about-us' },
+];
+
+const services = [
+  {
+    title: '咨询',
+    icon: Compass,
+    description: '为中石化销售板块和系统外有关单位提供信息和数字化转型发展战略规划和架构设计。',
+  },
+  {
+    title: '设计',
+    icon: PenTool,
+    description: '提供公司产品及服务方案售前技术支持，拥有从设计，生产到运营的全过程产业链。',
+  },
+  {
+    title: '研发',
+    icon: FlaskConical,
+    description:
+      '提供数智创新研究，包括传统业务与数字化技术的创新研究和研发、大数据应用实践研究和应用、智能化设备与设施研发、行业数智化解决方案的研究和应用。',
+  },
+  {
+    title: '交付',
+    icon: PackageCheck,
+    description: '提供应用开发和和软件产品开发、测试、中心部署和企业属地运维技术指导和支持。',
+  },
+  {
+    title: '运营',
+    icon: RadioTower,
+    description: '提供应用运营支持，包括应用推广实施、培训、运维、需求及问题反馈等。',
+  },
+];
+
+const projects = [
+  {
+    title: '新能源项目',
+    icon: BatteryCharging,
+    description:
+      '聚焦光伏、储能、充换电等清洁能源领域，打造“源网荷储”一体化解决方案。通过智能能源管理平台，实现多能互补与高效调度，助力企业降碳减排，构建绿色低碳的新型能源体系。',
+  },
+  {
+    title: '大数据风险预警项目',
+    icon: ShieldAlert,
+    description:
+      '基于多源数据融合与 AI 算法模型，构建全方位风险感知体系。实时监测业务运行异常，提前识别潜在风险点，提供智能预警与决策支持，为企业经营安全保驾护航。',
+  },
+  {
+    title: '工控安全安防项目',
+    icon: Factory,
+    description:
+      '针对工业控制系统网络安全需求，提供边界防护、入侵检测、安全审计等一体化解决方案。构建纵深防御体系，保障生产设施稳定运行，筑牢工业信息安全防线。',
+  },
+  {
+    title: '司机之家项目',
+    icon: Truck,
+    description:
+      '面向货运司机群体，打造集休息、餐饮、加油、维修于一体的综合服务驿站。提供暖心便民服务与数字化会员权益，改善司机从业环境，传递行业人文关怀。',
+  },
+  {
+    title: '中石化油品项目',
+    icon: Fuel,
+    description:
+      '依托中石化完善的油品供应链体系，提供高品质燃油产品与加注服务。严格品控保障油品质量，智慧加油站提升消费体验，为车主出行提供可靠能源保障。',
+  },
+  {
+    title: '中石化易捷线上商城项目',
+    icon: ShoppingBag,
+    description:
+      '中石化易捷旗下电商平台，精选万余种商品涵盖日用、食品、车品等品类。线上下单配送到家或到店自提，融合会员权益体系，打造“人车生活”一站式消费场景。',
+  },
+  {
+    title: '易捷汽服项目',
+    icon: Wrench,
+    description:
+      '中石化易捷旗下汽车服务品牌，提供洗车、保养、维修、美容等全链条汽服。依托加油站网点优势，标准化服务流程，让车主在加油同时享受便捷专业的汽车养护服务。',
+  },
+];
+
+const placeholderSections = [
+  {
+    id: 'news',
+    eyebrow: 'News',
+    title: '最新动态',
+    description: '这里预留公司新闻、项目进展和行业观察内容，后续可接入新闻列表或内容管理系统。',
+  },
+  {
+    id: 'current-work',
+    eyebrow: 'Current Work',
+    title: '当前工作',
+    description: '这里预留公司当前重点工作、项目推进和阶段成果，后续可扩展为专题展示页面。',
+  },
+  {
+    id: 'careers',
+    eyebrow: 'Careers',
+    title: '招贤纳士',
+    description: '这里预留岗位介绍、人才理念和投递入口，后续可扩展为招聘详情页。',
+  },
+];
+
+const heroAuroraColorStops = ['#7cff67', '#b497cf', '#5227ff'];
+
+function App() {
+  const [activeSection, setActiveSection] = useState('home');
+  const [menuOpen, setMenuOpen] = useState(false);
+  const floatingNavRef = useRef(null);
+
+  const scrollingProjects = useMemo(() => [...projects, ...projects], []);
+  const activeNavItem = navItems.find((item) => item.id === activeSection) ?? navItems[0];
+
+  useEffect(() => {
+    const sections = navItems
+      .map((item) => document.getElementById(item.id))
+      .filter(Boolean);
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visibleEntry = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+
+        if (visibleEntry) {
+          setActiveSection(visibleEntry.target.id);
+        }
+      },
+      {
+        rootMargin: '-22% 0px -58% 0px',
+        threshold: [0.12, 0.25, 0.5],
+      },
+    );
+
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+
+    const handlePointerDown = (event) => {
+      if (floatingNavRef.current?.contains(event.target)) return;
+      setMenuOpen(false);
+    };
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setMenuOpen(false);
+      }
+    };
+
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [menuOpen]);
+
+  const handleNavClick = (id) => {
+    setActiveSection(id);
+    setMenuOpen(false);
+  };
+
+  return (
+    <div className="site-shell">
+      <header
+        ref={floatingNavRef}
+        className={`floating-nav ${menuOpen ? 'is-open' : ''}`}
+        aria-label="主导航"
+      >
+        <button
+          className="current-section-pill"
+          type="button"
+          aria-label={`当前栏目：${activeNavItem.label}，${menuOpen ? '关闭' : '打开'}导航菜单`}
+          aria-expanded={menuOpen}
+          aria-controls="floating-nav-menu"
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          <span className="current-section-dot" aria-hidden="true" />
+          <span>{activeNavItem.label}</span>
+        </button>
+
+        <button
+          className="floating-nav-toggle"
+          type="button"
+          aria-label={menuOpen ? '关闭导航菜单' : '打开导航菜单'}
+          aria-expanded={menuOpen}
+          aria-controls="floating-nav-menu"
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          {menuOpen ? <X size={24} aria-hidden="true" /> : <Menu size={24} aria-hidden="true" />}
+        </button>
+
+        <nav
+          id="floating-nav-menu"
+          className="floating-nav-menu"
+          aria-label="页面栏目"
+          aria-hidden={!menuOpen}
+        >
+          {navItems.map((item) => {
+            const isActive = activeSection === item.id;
+
+            return (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                className={isActive ? 'is-active' : ''}
+                aria-current={isActive ? 'page' : undefined}
+                tabIndex={menuOpen ? undefined : -1}
+                onClick={() => handleNavClick(item.id)}
+              >
+                <span>{item.label}</span>
+                <span className="floating-nav-menu-dot" aria-hidden="true" />
+              </a>
+            );
+          })}
+        </nav>
+      </header>
+
+      <main>
+        <section id="home" className="hero section-screen" aria-labelledby="hero-title">
+          <div className="hero-aurora-backdrop" aria-hidden="true">
+            <Aurora
+              colorStops={heroAuroraColorStops}
+              blend={0.5}
+              amplitude={1}
+              speed={0.5}
+            />
+            <div className="hero-grid" />
+          </div>
+
+          <div className="container hero-content">
+            <p className="eyebrow">Digital Intelligence · Energy Services</p>
+            <h1 id="hero-title">
+              <TextType
+                as="span"
+                text="打造数字化转型驱动标杆"
+                typingSpeed={95}
+                initialDelay={250}
+                loop={false}
+                showCursor={false}
+                startOnVisible
+              />
+              <TextType
+                as="span"
+                text="数智服务美好生活"
+                typingSpeed={95}
+                initialDelay={2550}
+                loop={false}
+                showCursor
+                hideCursorOnComplete
+                cursorCharacter="|"
+                cursorClassName="hero-title-cursor"
+                startOnVisible
+              />
+            </h1>
+            <p className="hero-subtitle">
+              聚焦数字化转型，专注数智化技术研发与专业运营，以科技赋能业务升级。
+            </p>
+            <div className="hero-actions">
+              <StarBorder
+                as="a"
+                className="hero-project-button"
+                color="#c45cff"
+                speed="5s"
+                thickness={3}
+                href="#projects"
+              >
+                查看项目
+              </StarBorder>
+            </div>
+          </div>
+        </section>
+
+        <section id="about" className="about-section page-section" aria-labelledby="about-title">
+          <div className="container about-layout">
+            <div className="section-copy">
+              <p className="eyebrow">About Guande</p>
+              <h2 id="about-title">冠德数智科技（广州）有限公司</h2>
+              <p>
+                冠德数智科技（广州）有限公司是中国石化销售股份有限公司（以下简称“销售公司”）贯彻国家关于推动数字经济与实体经济深度融合的战略规划，落实中国石化集团公司党组大力推进数字化转型的部署要求，于2022年5月组建的全资子公司，是聚焦于数字化转型、专注于数智化技术研发和服务的数智化赋能科技、数智化专业运营公司。
+              </p>
+            </div>
+
+            <div className="building-visual">
+              <img src={buildingSrc} alt="冠德数智办公大楼" loading="lazy" />
+            </div>
+          </div>
+        </section>
+
+        <section id="services" className="services-section page-section" aria-labelledby="services-title">
+          <div className="container">
+            <div className="section-heading">
+              <p className="eyebrow">Services</p>
+              <h2 id="services-title">服务项目</h2>
+              <p>以咨询、设计、研发、交付、运营构成完整服务链路，支撑企业数智化转型。</p>
+            </div>
+
+            <div className="service-grid">
+              {services.map((service) => {
+                const Icon = service.icon;
+
+                return (
+                  <article className="service-card" key={service.title}>
+                    <span className="service-icon" aria-hidden="true">
+                      <Icon size={26} strokeWidth={1.8} />
+                    </span>
+                    <h3>{service.title}</h3>
+                    <p>{service.description}</p>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        <section id="projects" className="projects-section page-section" aria-labelledby="projects-title">
+          <div className="container">
+            <div className="section-heading">
+              <p className="eyebrow">Projects</p>
+              <h2 id="projects-title">项目介绍</h2>
+              <p>围绕能源、风险、安全、消费与车主服务场景，构建可持续的数智化业务能力。</p>
+            </div>
+          </div>
+
+          <div className="project-marquee" aria-label="项目卡片自动展示">
+            <div className="project-track">
+              {scrollingProjects.map((project, index) => {
+                const Icon = project.icon;
+
+                return (
+                  <article className="project-card" key={`${project.title}-${index}`}>
+                    <span className="project-icon" aria-hidden="true">
+                      <Icon size={28} strokeWidth={1.8} />
+                    </span>
+                    <h3>{project.title}</h3>
+                    <p>{project.description}</p>
+                    <a className="card-link" href="#about-us" aria-label={`了解${project.title}详情`}>
+                      了解详情
+                      <ArrowRight size={17} aria-hidden="true" />
+                    </a>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {placeholderSections.map((section) => (
+          <section
+            className="placeholder-section page-section"
+            id={section.id}
+            key={section.id}
+            aria-labelledby={`${section.id}-title`}
+          >
+            <div className="container placeholder-panel">
+              <p className="eyebrow">{section.eyebrow}</p>
+              <h2 id={`${section.id}-title`}>{section.title}</h2>
+              <p>{section.description}</p>
+            </div>
+          </section>
+        ))}
+
+        <section id="about-us" className="contact-section page-section" aria-labelledby="contact-title">
+          <div className="container contact-panel">
+            <div>
+              <p className="eyebrow">Contact</p>
+              <h2 id="contact-title">关于我们</h2>
+              <p>欢迎围绕数字化转型、数智化研发、业务运营和项目合作进行沟通。</p>
+            </div>
+            <a className="primary-action" href="mailto:contact@example.com">
+              发起联系
+              <ArrowRight size={18} aria-hidden="true" />
+            </a>
+          </div>
+        </section>
+      </main>
+    </div>
+  );
+}
+
+export default App;
