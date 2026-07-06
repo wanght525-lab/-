@@ -2,24 +2,24 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   BatteryCharging,
-  Compass,
   Factory,
-  FlaskConical,
   Fuel,
   Menu,
-  PackageCheck,
-  PenTool,
-  RadioTower,
   ShieldAlert,
   ShoppingBag,
   Truck,
   Wrench,
   X,
 } from 'lucide-react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Aurora from './Aurora.jsx';
 import StarBorder from './StarBorder.jsx';
+import SpotlightCard from './SpotlightCard.jsx';
 import TextType from './TextType.jsx';
-import buildingSrc from '../冠德大楼.png';
+import aboutBackgroundSrc from './assets/about-background.png';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const navItems = [
   { label: '首页', id: 'home' },
@@ -31,31 +31,28 @@ const navItems = [
   { label: '关于我们', id: 'about-us' },
 ];
 
-const services = [
-  {
-    title: '咨询',
-    icon: Compass,
-    description: '为中石化销售板块和系统外有关单位提供信息和数字化转型发展战略规划和架构设计。',
-  },
-  {
-    title: '设计',
-    icon: PenTool,
-    description: '提供公司产品及服务方案售前技术支持，拥有从设计，生产到运营的全过程产业链。',
-  },
+const narrativeServices = [
   {
     title: '研发',
-    icon: FlaskConical,
+    variant: 'wide',
     description:
       '提供数智创新研究，包括传统业务与数字化技术的创新研究和研发、大数据应用实践研究和应用、智能化设备与设施研发、行业数智化解决方案的研究和应用。',
   },
   {
     title: '交付',
-    icon: PackageCheck,
+    variant: 'wide',
     description: '提供应用开发和和软件产品开发、测试、中心部署和企业属地运维技术指导和支持。',
   },
   {
+    title: '咨询',
+    description: '为中石化销售板块和系统外有关单位提供信息和数字化转型发展战略规划和架构设计',
+  },
+  {
+    title: '设计',
+    description: '提供公司产品及服务方案售前技术支持，拥有从设计，生产到运营的全过程产业链。',
+  },
+  {
     title: '运营',
-    icon: RadioTower,
     description: '提供应用运营支持，包括应用推广实施、培训、运维、需求及问题反馈等。',
   },
 ];
@@ -132,6 +129,7 @@ function App() {
   const [activeSection, setActiveSection] = useState('home');
   const [menuOpen, setMenuOpen] = useState(false);
   const floatingNavRef = useRef(null);
+  const aboutStoryRef = useRef(null);
 
   const scrollingProjects = useMemo(() => [...projects, ...projects], []);
   const activeNavItem = navItems.find((item) => item.id === activeSection) ?? navItems[0];
@@ -184,9 +182,139 @@ function App() {
     };
   }, [menuOpen]);
 
-  const handleNavClick = (id) => {
+  useEffect(() => {
+    const story = aboutStoryRef.current;
+
+    if (!story) {
+      return undefined;
+    }
+
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (reduceMotion) {
+      story.classList.add('is-reduced-motion');
+      return () => story.classList.remove('is-reduced-motion');
+    }
+
+    const ctx = gsap.context(() => {
+      const states = gsap.utils.toArray('.story-state');
+      const cards = gsap.utils.toArray('.story-service-card');
+      const cardInner = gsap.utils.toArray('.story-service-card h3, .story-service-card p');
+
+      gsap.set(states, { autoAlpha: 0, y: 34, filter: 'blur(10px)' });
+      gsap.set('.story-state-1', { autoAlpha: 1, y: 0, filter: 'blur(0px)' });
+      gsap.set(cards, {
+        autoAlpha: 0,
+        y: 38,
+        scale: 0.985,
+        filter: 'blur(12px)',
+      });
+      gsap.set(cardInner, { autoAlpha: 0, y: 14 });
+
+      const timeline = gsap.timeline({
+        defaults: { ease: 'power2.out' },
+        scrollTrigger: {
+          trigger: story,
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: 0.9,
+          invalidateOnRefresh: true,
+        },
+      });
+
+      timeline
+        .to({}, { duration: 0.5 })
+        .to('.story-state-1', {
+          autoAlpha: 0,
+          y: -30,
+          filter: 'blur(10px)',
+          duration: 0.34,
+        })
+        .to(
+          '.story-state-2',
+          { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.42 },
+          '<0.04',
+        )
+        .to({}, { duration: 0.72 })
+        .to('.story-state-2', {
+          autoAlpha: 0,
+          y: -34,
+          filter: 'blur(10px)',
+          duration: 0.36,
+        })
+        .to(
+          '.story-state-3',
+          { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.42 },
+          '<0.03',
+        )
+        .to({}, { duration: 0.55 })
+        .to('.story-state-3', {
+          autoAlpha: 0,
+          y: -20,
+          filter: 'blur(7px)',
+          duration: 0.3,
+        })
+        .to(
+          '.story-state-4',
+          { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.3 },
+          '<',
+        )
+        .to(
+          cards,
+          {
+            autoAlpha: 1,
+            y: 0,
+            scale: 1,
+            filter: 'blur(0px)',
+            duration: 0.48,
+            stagger: { each: 0.09, from: 'start' },
+          },
+          '<0.16',
+        )
+        .to(cardInner, { autoAlpha: 1, y: 0, duration: 0.32, stagger: 0.035 }, '<0.1')
+        .to({}, { duration: 0.72 })
+        .to(cards, {
+          autoAlpha: 0,
+          y: -26,
+          scale: 0.99,
+          filter: 'blur(8px)',
+          duration: 0.32,
+          stagger: { each: 0.045, from: 'end' },
+        })
+        .to(
+          '.story-state-4',
+          { autoAlpha: 0, y: -22, filter: 'blur(8px)', duration: 0.28 },
+          '<0.08',
+        )
+        .to({}, { duration: 0.16 });
+    }, story);
+
+    return () => ctx.revert();
+  }, []);
+
+  useEffect(() => {
+    const targetId = window.location.hash.replace('#', '');
+    if (!targetId) return undefined;
+
+    const frameId = window.requestAnimationFrame(() => {
+      document.getElementById(targetId)?.scrollIntoView({ block: 'start' });
+    });
+
+    return () => window.cancelAnimationFrame(frameId);
+  }, []);
+
+  const handleNavClick = (event, id) => {
+    event.preventDefault();
     setActiveSection(id);
     setMenuOpen(false);
+
+    const target = document.getElementById(id);
+
+    if (target) {
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+      window.history.pushState(null, '', `#${id}`);
+    }
   };
 
   return (
@@ -235,7 +363,7 @@ function App() {
                 className={isActive ? 'is-active' : ''}
                 aria-current={isActive ? 'page' : undefined}
                 tabIndex={menuOpen ? undefined : -1}
-                onClick={() => handleNavClick(item.id)}
+                onClick={(event) => handleNavClick(event, item.id)}
               >
                 <span>{item.label}</span>
                 <span className="floating-nav-menu-dot" aria-hidden="true" />
@@ -300,44 +428,60 @@ function App() {
           </div>
         </section>
 
-        <section id="about" className="about-section page-section" aria-labelledby="about-title">
-          <div className="container about-layout">
-            <div className="section-copy">
-              <p className="eyebrow">About Guande</p>
-              <h2 id="about-title">冠德数智科技（广州）有限公司</h2>
-              <p>
-                冠德数智科技（广州）有限公司是中国石化销售股份有限公司（以下简称“销售公司”）贯彻国家关于推动数字经济与实体经济深度融合的战略规划，落实中国石化集团公司党组大力推进数字化转型的部署要求，于2022年5月组建的全资子公司，是聚焦于数字化转型、专注于数智化技术研发和服务的数智化赋能科技、数智化专业运营公司。
-              </p>
-            </div>
+        <section
+          id="about"
+          ref={aboutStoryRef}
+          className="about-story-section"
+          aria-labelledby="about-title"
+        >
+          <span id="services" className="story-anchor story-anchor-services" aria-hidden="true" />
 
-            <div className="building-visual">
-              <img src={buildingSrc} alt="冠德数智办公大楼" loading="lazy" />
-            </div>
-          </div>
-        </section>
+          <div className="about-story-sticky">
+            <img className="about-story-bg" src={aboutBackgroundSrc} alt="" aria-hidden="true" />
+            <div className="about-story-shade" aria-hidden="true" />
 
-        <section id="services" className="services-section page-section" aria-labelledby="services-title">
-          <div className="container">
-            <div className="section-heading">
-              <p className="eyebrow">Services</p>
-              <h2 id="services-title">服务项目</h2>
-              <p>以咨询、设计、研发、交付、运营构成完整服务链路，支撑企业数智化转型。</p>
-            </div>
+            <div className="story-stage">
+              <article className="story-state story-state-1">
+                <p className="story-eyebrow">ABOUT GUANDE</p>
+                <h2 id="about-title">冠德数智科技（广州）有限公司</h2>
+              </article>
 
-            <div className="service-grid">
-              {services.map((service) => {
-                const Icon = service.icon;
+              <article className="story-state story-state-2">
+                <p className="story-eyebrow">ABOUT GUANDE</p>
+                <h2>冠德数智科技（广州）有限公司</h2>
+                <p className="story-body">
+                  冠德数智科技（广州）有限公司是中国石化销售股份有限公司（以下简称“销售公司”）贯彻国家关于推动数字经济与实体经济深度融合的战略规划，落实中国石化集团公司党组大力推进数字化转型的部署要求，于2022年5月组建的全资子公司，是聚焦于数字化转型、专注于数智化技术研发和服务的数智化赋能科技、数智化专业运营公司。
+                </p>
+              </article>
 
-                return (
-                  <article className="service-card" key={service.title}>
-                    <span className="service-icon" aria-hidden="true">
-                      <Icon size={26} strokeWidth={1.8} />
-                    </span>
-                    <h3>{service.title}</h3>
-                    <p>{service.description}</p>
-                  </article>
-                );
-              })}
+              <article className="story-state story-state-3">
+                <p className="story-eyebrow">ABOUT GUANDE</p>
+                <h2>业务介绍</h2>
+                <p className="story-lead">
+                  以咨询、设计、研发、交付、运营构成完整服务链路，支撑企业数智化转型。
+                </p>
+              </article>
+
+              <article className="story-state story-state-4">
+                <p className="story-eyebrow">ABOUT GUANDE</p>
+                <h2>业务介绍</h2>
+                <p className="story-lead">
+                  以咨询、设计、研发、交付、运营构成完整服务链路，支撑企业数智化转型。
+                </p>
+
+                <div className="story-service-grid" aria-label="业务介绍服务项目">
+                  {narrativeServices.map((service) => (
+                    <SpotlightCard
+                      className={`story-service-card ${service.variant === 'wide' ? 'is-wide' : ''}`}
+                      key={service.title}
+                      spotlightColor="rgba(255, 255, 255, 0.24)"
+                    >
+                      <h3>{service.title}</h3>
+                      <p>{service.description}</p>
+                    </SpotlightCard>
+                  ))}
+                </div>
+              </article>
             </div>
           </div>
         </section>
