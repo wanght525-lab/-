@@ -850,7 +850,8 @@ img {
   --project-card-width: 375px;
   --project-card-height: 560px;
   --project-card-gap: 40px;
-  overflow: hidden;
+  overflow-x: clip;
+  overflow-y: visible;
   min-height: 900px;
   padding: clamp(108px, 7.6vw, 126px) 0 18px;
   background: #06090c;
@@ -892,8 +893,10 @@ img {
 
 .project-marquee {
   width: 100%;
-  overflow: hidden;
-  padding: 0 0 18px;
+  overflow-x: clip;
+  overflow-y: visible;
+  padding: 36px 0 40px;
+  margin-top: -36px;
 }
 
 .project-track {
@@ -902,12 +905,19 @@ img {
   gap: var(--project-card-gap);
   margin-left: clamp(-220px, -11.5vw, -72px);
   animation: marquee 52s linear infinite;
+  perspective: 1200px;
+  perspective-origin: 50% 50%;
   will-change: transform;
 }
 
 .project-track.is-paused,
-.project-track:has(.project-card:hover) {
+.project-track:has(.project-card:hover),
+.project-track:has(.tilted-card-shell:hover) {
   animation-play-state: paused;
+}
+
+.tilted-card-shell.is-hovering {
+  z-index: 2;
 }
 
 .project-card {
@@ -919,23 +929,58 @@ img {
   flex-direction: column;
   overflow: hidden;
   align-items: center;
-  border: 1px solid var(--project-border-color);
+  isolation: isolate;
+  border: 1px solid transparent;
   border-radius: 32px;
   padding: 0 24px 28px;
   background: var(--project-gradient);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.2);
+  transform-style: preserve-3d;
+  transition:
+    border-color 220ms ease,
+    box-shadow 220ms ease;
 }
 
-.project-card:hover {
+.project-card::before {
+  pointer-events: none;
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: var(--project-border-gradient, var(--project-border-color));
+  content: "";
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+.project-card:hover,
+.tilted-card-shell.is-hovering .project-card {
   z-index: 2;
+  box-shadow:
+    0 24px 56px rgba(0, 0, 0, 0.28),
+    0 0 24px color-mix(in srgb, var(--project-border-color), transparent 68%);
 }
 
-.project-visual {
+.project-visual,
+.project-visual-reserve {
   position: relative;
   display: grid;
   width: 236px;
   height: 236px;
   flex: 0 0 auto;
   place-items: center;
+}
+
+.project-visual-reserve {
+  pointer-events: none;
+  visibility: hidden;
 }
 
 .project-gaussian-blur,
@@ -1003,28 +1048,34 @@ img {
 
 .project-card-halo {
   z-index: 1;
+  top: 50%;
+  left: 50%;
   width: 184px;
   height: 184px;
   object-fit: contain;
+  transform: translate(-50%, -50%);
 }
 
 .project-card-image {
   z-index: 2;
+  top: 50%;
+  left: 50%;
   width: 236px;
   height: 236px;
   object-fit: contain;
+  transform: translate(-50%, -50%);
 }
 
 .project-card-image-new-energy {
   width: 219px;
   height: 279px;
-  transform: translateY(8px);
+  transform: translate(-50%, -50%) translateY(8px);
 }
 
 .project-card-image-oil {
   width: 250px;
   height: 250px;
-  transform: translateY(-7px);
+  transform: translate(-50%, -50%) translateY(-7px);
 }
 
 .project-card-image-industrial-security {
@@ -1035,13 +1086,13 @@ img {
 .project-card-image-mall {
   width: 224px;
   height: 224px;
-  transform: translateY(6px);
+  transform: translate(-50%, -50%) translateY(6px);
 }
 
 .project-card-image-driver-home {
   width: 222px;
   height: 222px;
-  transform: translateY(7px);
+  transform: translate(-50%, -50%) translateY(7px);
 }
 
 .project-card h3 {
@@ -1420,7 +1471,8 @@ img {
     padding: 0 18px 22px;
   }
 
-  .project-visual {
+  .project-visual,
+  .project-visual-reserve {
     width: 190px;
     height: 190px;
   }
@@ -1488,7 +1540,7 @@ img {
   .project-card-image-new-energy {
     width: 176px;
     height: 226px;
-    transform: translateY(6px);
+    transform: translate(-50%, -50%) translateY(6px);
   }
 
   .project-card-image-oil,
@@ -1500,13 +1552,13 @@ img {
   .project-card-image-mall {
     width: 182px;
     height: 182px;
-    transform: translateY(5px);
+    transform: translate(-50%, -50%) translateY(5px);
   }
 
   .project-card-image-driver-home {
     width: 180px;
     height: 180px;
-    transform: translateY(6px);
+    transform: translate(-50%, -50%) translateY(6px);
   }
 
   .project-card h3 {

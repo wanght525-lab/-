@@ -1,0 +1,71 @@
+.tilted-card-shell {
+  position: relative;
+  width: var(--project-card-width);
+  height: var(--project-card-height);
+  flex: 0 0 auto;
+  perspective: 900px;
+  transform-style: preserve-3d;
+}
+
+.tilted-card-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform-origin: center;
+  will-change: transform;
+}
+
+.tilted-card-surface {
+  width: 100%;
+  height: 100%;
+  transform: translateZ(0);
+}
+
+.tilted-card-foreground {
+  --tilted-foreground-size: 236px;
+  pointer-events: none;
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: calc(50% - (var(--tilted-foreground-size) / 2));
+  display: grid;
+  width: var(--tilted-foreground-size);
+  height: var(--tilted-foreground-size);
+  place-items: center;
+  transform-style: preserve-3d;
+  transform-origin: center;
+  will-change: transform;
+}
+
+.tilted-card-foreground .project-visual {
+  transform: none;
+}
+
+@media (max-width: 760px), (hover: none), (pointer: coarse) {
+  .tilted-card-shell,
+  .tilted-card-stage {
+    transform: none !important;
+  }
+
+  .tilted-card-foreground {
+    --tilted-foreground-size: 190px;
+  }
+
+  .tilted-card-foreground .project-visual {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tilted-card-shell,
+  .tilted-card-stage,
+  .tilted-card-foreground,
+  .tilted-card-foreground .project-visual {
+    transform: none !important;
+  }
+
+  .tilted-card-foreground {
+    transform: none !important;
+  }
+}

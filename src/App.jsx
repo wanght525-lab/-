@@ -10,6 +10,7 @@ import Aurora from './Aurora.jsx';
 import StarBorder from './StarBorder.jsx';
 import SpotlightCard from './SpotlightCard.jsx';
 import TextType from './TextType.jsx';
+import TiltedCard from './TiltedCard.jsx';
 import aboutBackgroundSrc from './assets/about-background.png';
 import projectArrowSrc from './assets/projects/project-arrow.svg';
 import projectAutoServiceSrc from './assets/projects/project-auto-service.png';
@@ -73,6 +74,8 @@ const projects = [
     imageClassName: 'project-card-image-auto-service',
     gradient: 'linear-gradient(180deg, rgba(255, 85, 221, 0.38), rgba(170, 3, 126, 0.38))',
     borderColor: '#fd51f4',
+    borderGradient:
+      'linear-gradient(180deg, #fd51f4 0%, rgba(169, 19, 162, 0.5) 26.88%, rgba(212, 43, 204, 0.6927) 55.07%, rgba(107, 19, 112, 0.22) 100%)',
     buttonGlow: '0 0 20px rgba(205, 1, 153, 0.5)',
     description:
       '中石化易捷旗下汽车服务品牌，提供洗车、保养、维修、美容等全链条汽服。依托加油站网点优势，标准化服务流程，让车主在加油同时享受便捷专业的汽车养护服务。',
@@ -85,6 +88,8 @@ const projects = [
     imageClassName: 'project-card-image-new-energy',
     gradient: 'linear-gradient(180deg, rgba(38, 216, 14, 0.3), rgba(16, 137, 0, 0.3))',
     borderColor: 'rgba(113, 254, 150, 0.63)',
+    borderGradient:
+      'linear-gradient(180deg, rgba(113, 254, 150, 0.63) 0%, rgba(17, 114, 43, 0.6169) 31.25%, rgba(37, 203, 81, 0.64) 65.87%, rgba(81, 153, 100, 0.18) 100%)',
     buttonGlow: '0 0 20px rgba(1, 205, 59, 0.5)',
     description:
       '聚焦光伏、储能、充换电等清洁能源领域，打造“源网荷储”一体化解决方案。通过智能能源管理平台，实现多能互补与高效调度，助力企业降碳减排，构建绿色低碳的新型能源体系。',
@@ -96,6 +101,8 @@ const projects = [
     blurClassName: 'project-gaussian-blur-oil',
     gradient: 'linear-gradient(180deg, rgba(255, 105, 120, 0.38), rgba(146, 4, 18, 0.38))',
     borderColor: 'rgba(251, 143, 143, 0.73)',
+    borderGradient:
+      'linear-gradient(180deg, rgba(251, 143, 143, 0.73) 0%, rgba(170, 25, 25, 0.3) 26.42%, rgba(225, 40, 40, 0.63) 61.66%, #570c0c 100%)',
     buttonGlow: '0 0 20px rgba(205, 15, 1, 0.5)',
     description:
       '依托中石化完善的油品供应链体系，提供高品质燃油产品与加注服务。严格品控保障油品质量，智慧加油站提升消费体验，为车主出行提供可靠能源保障。',
@@ -108,6 +115,8 @@ const projects = [
     imageClassName: 'project-card-image-industrial-security',
     gradient: 'linear-gradient(180deg, rgba(190, 105, 255, 0.38), rgba(77, 4, 146, 0.38))',
     borderColor: 'rgba(210, 126, 255, 0.84)',
+    borderGradient:
+      'linear-gradient(180deg, rgba(210, 126, 255, 0.84) 0%, rgba(96, 28, 132, 0.59) 26.84%, rgba(148, 38, 207, 0.67) 54.42%, rgba(63, 13, 123, 0.59) 100%)',
     buttonGlow: '0 0 20px rgba(137, 1, 205, 0.5)',
     description:
       '针对工业控制系统网络安全需求，提供边界防护、入侵检测、安全审计等一体化解决方案。构建纵深防御体系，保障生产设施稳定运行，筑牢工业信息安全防线。',
@@ -120,6 +129,8 @@ const projects = [
     imageClassName: 'project-card-image-mall',
     gradient: 'linear-gradient(180deg, rgba(85, 193, 255, 0.38), rgba(3, 61, 170, 0.38))',
     borderColor: '#85beff',
+    borderGradient:
+      'linear-gradient(180deg, #85beff 0%, rgba(17, 92, 177, 0.65) 28.11%, rgba(36, 116, 208, 0.7657) 51.87%, rgba(51, 15, 119, 0.5) 100%)',
     buttonGlow: '0 0 20px rgba(1, 76, 205, 0.5)',
     description:
       '中石化易捷旗下电商平台，精选万余种商品涵盖日用、食品、车品等品类。线上下单配送到家或到店自提，融合会员权益体系，打造“人车生活”一站式消费场景。',
@@ -131,6 +142,8 @@ const projects = [
     blurClassName: 'project-gaussian-blur-driver-home',
     gradient: 'linear-gradient(180deg, rgba(85, 255, 232, 0.38), rgba(3, 162, 170, 0.38))',
     borderColor: 'rgba(59, 230, 210, 0.76)',
+    borderGradient:
+      'linear-gradient(180deg, rgba(59, 230, 210, 0.76) 0%, rgba(6, 162, 144, 0.38) 28.74%, rgba(35, 210, 189, 0.8) 54.42%, rgba(6, 105, 94, 0.76) 100%)',
     buttonGlow: '0 0 20px rgba(1, 171, 205, 0.5)',
     description:
       '面向货运司机群体，打造集休息、餐饮、加油、维修于一体的综合服务驿站。提供暖心便民服务与数字化会员权益，改善司机从业环境，传递行业人文关怀。',
@@ -567,43 +580,47 @@ function App() {
             <div className={`project-track ${projectMarqueePaused ? 'is-paused' : ''}`}>
               {scrollingProjects.map((project, index) => {
                 return (
-                  <article
+                  <TiltedCard
                     className="project-card"
                     key={`${project.title}-${index}`}
                     onMouseEnter={() => setProjectMarqueePaused(true)}
                     onMouseLeave={() => setProjectMarqueePaused(false)}
+                    foregroundContent={(
+                      <span className="project-visual" aria-hidden="true">
+                        {project.blurImage ? (
+                          <img
+                            className={`project-gaussian-blur project-gaussian-blur-image ${project.blurClassName}`}
+                            src={project.blurImage}
+                            alt=""
+                          />
+                        ) : project.blurClassName ? (
+                          <span className={`project-gaussian-blur ${project.blurClassName}`} />
+                        ) : null}
+                        {project.halo ? (
+                          <img className="project-card-halo" src={project.halo} alt="" />
+                        ) : null}
+                        <img
+                          className={`project-card-image ${project.imageClassName}`}
+                          src={project.image}
+                          alt=""
+                        />
+                      </span>
+                    )}
                     style={{
                       '--project-gradient': project.gradient,
                       '--project-border-color': project.borderColor,
+                      '--project-border-gradient': project.borderGradient,
                       '--project-button-glow': project.buttonGlow,
                     }}
                   >
-                    <span className="project-visual" aria-hidden="true">
-                      {project.blurImage ? (
-                        <img
-                          className={`project-gaussian-blur project-gaussian-blur-image ${project.blurClassName}`}
-                          src={project.blurImage}
-                          alt=""
-                        />
-                      ) : project.blurClassName ? (
-                        <span className={`project-gaussian-blur ${project.blurClassName}`} />
-                      ) : null}
-                      {project.halo ? (
-                        <img className="project-card-halo" src={project.halo} alt="" />
-                      ) : null}
-                      <img
-                        className={`project-card-image ${project.imageClassName}`}
-                        src={project.image}
-                        alt=""
-                      />
-                    </span>
+                    <span className="project-visual-reserve" aria-hidden="true" />
                     <h3>{project.title}</h3>
                     <p>{project.description}</p>
                     <span className="project-card-button">
                       了解详情
                       <img src={projectArrowSrc} alt="" aria-hidden="true" />
                     </span>
-                  </article>
+                  </TiltedCard>
                 );
               })}
             </div>

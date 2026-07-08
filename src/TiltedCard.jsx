@@ -1,0 +1,127 @@
+import { useRef, useState } from 'react';
+import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react';
+import './TiltedCard.css';
+
+const springValues = {
+  damping: 28,
+  stiffness: 120,
+  mass: 1.5,
+};
+
+export default function TiltedCard({
+  children,
+  className = '',
+  foregroundContent = null,
+  onMouseEnter,
+  onMouseLeave,
+  rotateAmplitude = 4.5,
+  scaleOnHover = 1.012,
+  style,
+}) {
+  const cardRef = useRef(null);
+  const hoveringRef = useRef(false);
+  const prefersReducedMotion = useReducedMotion();
+  const [isHovering, setIsHovering] = useState(false);
+
+  const pointerX = useMotionValue(0);
+  const pointerY = useMotionValue(0);
+  const rotateX = useSpring(useMotionValue(0), springValues);
+  const rotateY = useSpring(useMotionValue(0), springValues);
+  const scale = useSpring(1, springValues);
+  const foregroundX = useSpring(useTransform(pointerX, [-1, 1], [-4, 4]), springValues);
+  const foregroundY = useSpring(useTransform(pointerY, [-1, 1], [-3, 3]), springValues);
+  const foregroundZ = useSpring(0, springValues);
+  const foregroundScale = useSpring(1, springValues);
+
+  function resetMotion() {
+    rotateX.set(0);
+    rotateY.set(0);
+    pointerX.set(0);
+    pointerY.set(0);
+    foregroundZ.set(0);
+    scale.set(1);
+    foregroundScale.set(1);
+  }
+
+  function activateHover(event) {
+    if (hoveringRef.current) return;
+
+    hoveringRef.current = true;
+    setIsHovering(true);
+
+    if (!prefersReducedMotion) {
+      scale.set(scaleOnHover);
+      foregroundZ.set(52);
+      foregroundScale.set(1.035);
+    }
+
+    onMouseEnter?.(event);
+  }
+
+  function handleMouseMove(event) {
+    if (!cardRef.current) return;
+
+    activateHover(event);
+
+    if (prefersReducedMotion) return;
+
+    const rect = cardRef.current.getBoundingClientRect();
+    const offsetX = event.clientX - rect.left - rect.width / 2;
+    const offsetY = event.clientY - rect.top - rect.height / 2;
+    const normalizedX = offsetX / (rect.width / 2);
+    const normalizedY = offsetY / (rect.height / 2);
+
+    pointerX.set(normalizedX);
+    pointerY.set(normalizedY);
+    rotateX.set(normalizedY * -rotateAmplitude);
+    rotateY.set(normalizedX * rotateAmplitude);
+  }
+
+  function handleMouseEnter(event) {
+    activateHover(event);
+  }
+
+  function handleMouseLeave(event) {
+    hoveringRef.current = false;
+    setIsHovering(false);
+    resetMotion();
+    onMouseLeave?.(event);
+  }
+
+  return (
+    <article
+      ref={cardRef}
+      className={`tilted-card-shell ${isHovering ? 'is-hovering' : ''}`.trim()}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+      onMouseMove={handleMouseMove}
+      style={style}
+    >
+      <motion.div
+        className="tilted-card-stage"
+        style={{
+          rotateX: prefersReducedMotion ? 0 : rotateX,
+          rotateY: prefersReducedMotion ? 0 : rotateY,
+          scale: prefersReducedMotion ? 1 : scale,
+        }}
+      >
+        <div className={`tilted-card-surface ${className}`.trim()}>
+          {children}
+        </div>
+        {foregroundContent ? (
+          <motion.div
+            className="tilted-card-foreground"
+            style={{
+              x: prefersReducedMotion ? 0 : foregroundX,
+              y: prefersReducedMotion ? 0 : foregroundY,
+              z: prefersReducedMotion ? 0 : foregroundZ,
+              scale: prefersReducedMotion ? 1 : foregroundScale,
+            }}
+          >
+            {foregroundContent}
+          </motion.div>
+        ) : null}
+      </motion.div>
+    </article>
+  );
+}
