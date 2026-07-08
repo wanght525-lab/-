@@ -45,11 +45,13 @@ const narrativeServices = [
   },
   {
     title: '咨询',
-    description: '为中石化销售板块和系统外有关单位提供信息和数字化转型发展战略规划和架构设计',
+    description: '为中石化销售板块和系统外有关单位提供信息和数字化转型发展战略规划和',
+    descriptionTail: '架构设计',
   },
   {
     title: '设计',
-    description: '提供公司产品及服务方案售前技术支持，拥有从设计，生产到运营的全过程产业链。',
+    description: '提供公司产品及服务方案售前技术支持，拥有从设计，生产到运营的',
+    descriptionTail: '全过程产业链。',
   },
   {
     title: '运营',
@@ -124,6 +126,7 @@ const placeholderSections = [
 ];
 
 const heroAuroraColorStops = ['#7cff67', '#b497cf', '#5227ff'];
+const servicesScrollViewportOffset = 3.9;
 
 function App() {
   const [activeSection, setActiveSection] = useState('home');
@@ -201,15 +204,14 @@ function App() {
       const cards = gsap.utils.toArray('.story-service-card');
       const cardInner = gsap.utils.toArray('.story-service-card h3, .story-service-card p');
 
-      gsap.set(states, { autoAlpha: 0, y: 34, filter: 'blur(10px)' });
-      gsap.set('.story-state-1', { autoAlpha: 1, y: 0, filter: 'blur(0px)' });
+      gsap.set(states, { autoAlpha: 0, y: 16, filter: 'blur(6px)' });
       gsap.set(cards, {
         autoAlpha: 0,
-        y: 38,
-        scale: 0.985,
-        filter: 'blur(12px)',
+        y: 18,
+        scale: 0.992,
+        filter: 'blur(8px)',
       });
-      gsap.set(cardInner, { autoAlpha: 0, y: 14 });
+      gsap.set(cardInner, { autoAlpha: 0, y: 8 });
 
       const timeline = gsap.timeline({
         defaults: { ease: 'power2.out' },
@@ -223,40 +225,38 @@ function App() {
       });
 
       timeline
-        .to({}, { duration: 0.5 })
-        .to('.story-state-1', {
-          autoAlpha: 0,
-          y: -30,
-          filter: 'blur(10px)',
-          duration: 0.34,
-        })
+        .to({}, { duration: 0.86 })
+        .to(
+          '.story-state-1',
+          { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.42 },
+        )
+        .to({}, { duration: 0.52 })
         .to(
           '.story-state-2',
           { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.42 },
-          '<0.04',
         )
-        .to({}, { duration: 0.72 })
-        .to('.story-state-2', {
+        .to({}, { duration: 0.68 })
+        .to('.story-state-1, .story-state-2', {
           autoAlpha: 0,
-          y: -34,
-          filter: 'blur(10px)',
+          y: -20,
+          filter: 'blur(6px)',
           duration: 0.36,
         })
+        .to({}, { duration: 0.52 })
         .to(
           '.story-state-3',
           { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.42 },
-          '<0.03',
         )
-        .to({}, { duration: 0.55 })
+        .to({}, { duration: 0.38 })
         .to('.story-state-3', {
           autoAlpha: 0,
-          y: -20,
-          filter: 'blur(7px)',
-          duration: 0.3,
+          y: 0,
+          filter: 'blur(0px)',
+          duration: 0.2,
         })
         .to(
           '.story-state-4',
-          { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.3 },
+          { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.2 },
           '<',
         )
         .to(
@@ -266,41 +266,66 @@ function App() {
             y: 0,
             scale: 1,
             filter: 'blur(0px)',
-            duration: 0.48,
-            stagger: { each: 0.09, from: 'start' },
+            duration: 0.42,
+            stagger: { each: 0.07, from: 'start' },
           },
-          '<0.16',
+          '<0.12',
         )
-        .to(cardInner, { autoAlpha: 1, y: 0, duration: 0.32, stagger: 0.035 }, '<0.1')
-        .to({}, { duration: 0.72 })
-        .to(cards, {
-          autoAlpha: 0,
-          y: -26,
-          scale: 0.99,
-          filter: 'blur(8px)',
-          duration: 0.32,
-          stagger: { each: 0.045, from: 'end' },
-        })
-        .to(
-          '.story-state-4',
-          { autoAlpha: 0, y: -22, filter: 'blur(8px)', duration: 0.28 },
-          '<0.08',
-        )
-        .to({}, { duration: 0.16 });
+        .to(cardInner, { autoAlpha: 1, y: 0, duration: 0.28, stagger: 0.025 }, '<0.08')
+        .to({}, { duration: 1.15 });
     }, story);
 
     return () => ctx.revert();
   }, []);
 
+  const scrollToSection = (id, behavior = 'smooth') => {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const scrollBehavior = reduceMotion ? 'auto' : behavior;
+
+    if (id === 'services' && aboutStoryRef.current && !reduceMotion) {
+      window.scrollTo({
+        top: aboutStoryRef.current.offsetTop + window.innerHeight * servicesScrollViewportOffset,
+        behavior: scrollBehavior,
+      });
+      return true;
+    }
+
+    const target = document.getElementById(id);
+
+    if (!target) {
+      return false;
+    }
+
+    target.scrollIntoView({ behavior: scrollBehavior, block: 'start' });
+    return true;
+  };
+
   useEffect(() => {
-    const targetId = window.location.hash.replace('#', '');
-    if (!targetId) return undefined;
+    let frameId;
+    let timeoutIds = [];
 
-    const frameId = window.requestAnimationFrame(() => {
-      document.getElementById(targetId)?.scrollIntoView({ block: 'start' });
-    });
+    const scrollToHashTarget = () => {
+      const targetId = window.location.hash.replace('#', '');
+      if (!targetId) return;
+      scrollToSection(targetId, 'auto');
+    };
 
-    return () => window.cancelAnimationFrame(frameId);
+    const scheduleHashScroll = () => {
+      scrollToHashTarget();
+      timeoutIds.forEach((timeoutId) => window.clearTimeout(timeoutId));
+      timeoutIds = [80, 360, 900].map((delay) =>
+        window.setTimeout(scrollToHashTarget, delay),
+      );
+    };
+
+    frameId = window.requestAnimationFrame(scheduleHashScroll);
+    window.addEventListener('hashchange', scheduleHashScroll);
+
+    return () => {
+      window.cancelAnimationFrame(frameId);
+      timeoutIds.forEach((timeoutId) => window.clearTimeout(timeoutId));
+      window.removeEventListener('hashchange', scheduleHashScroll);
+    };
   }, []);
 
   const handleNavClick = (event, id) => {
@@ -308,11 +333,7 @@ function App() {
     setActiveSection(id);
     setMenuOpen(false);
 
-    const target = document.getElementById(id);
-
-    if (target) {
-      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    if (scrollToSection(id)) {
       window.history.pushState(null, '', `#${id}`);
     }
   };
@@ -477,7 +498,12 @@ function App() {
                       spotlightColor="rgba(255, 255, 255, 0.24)"
                     >
                       <h3>{service.title}</h3>
-                      <p>{service.description}</p>
+                      <p>
+                        {service.description}
+                        {service.descriptionTail ? (
+                          <span className="story-service-card-tail">{service.descriptionTail}</span>
+                        ) : null}
+                      </p>
                     </SpotlightCard>
                   ))}
                 </div>
