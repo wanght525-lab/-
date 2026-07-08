@@ -1,14 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
-  BatteryCharging,
-  Factory,
-  Fuel,
   Menu,
-  ShieldAlert,
-  ShoppingBag,
-  Truck,
-  Wrench,
   X,
 } from 'lucide-react';
 import gsap from 'gsap';
@@ -18,6 +11,17 @@ import StarBorder from './StarBorder.jsx';
 import SpotlightCard from './SpotlightCard.jsx';
 import TextType from './TextType.jsx';
 import aboutBackgroundSrc from './assets/about-background.png';
+import projectArrowSrc from './assets/projects/project-arrow.svg';
+import projectAutoServiceSrc from './assets/projects/project-auto-service.png';
+import projectDriverHomeSrc from './assets/projects/project-driver-home.png';
+import projectEllipseBlueSrc from './assets/projects/project-ellipse-blue.svg';
+import projectEllipsePinkSrc from './assets/projects/project-ellipse-pink.svg';
+import projectEllipsePurpleSrc from './assets/projects/project-ellipse-purple.svg';
+import projectIndustrialSecuritySrc from './assets/projects/project-industrial-security.png';
+import projectMallSrc from './assets/projects/project-mall.png';
+import projectNewEnergySrc from './assets/projects/project-new-energy.png';
+import projectOilSrc from './assets/projects/project-oil.png';
+import projectStarSrc from './assets/projects/project-star.svg';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -25,6 +29,7 @@ const navItems = [
   { label: '首页', id: 'home' },
   { label: '关于冠德', id: 'about' },
   { label: '业务介绍', id: 'services' },
+  { label: '项目介绍', id: 'projects' },
   { label: '最新动态', id: 'news' },
   { label: '当前工作', id: 'current-work' },
   { label: '招贤纳士', id: 'careers' },
@@ -61,46 +66,74 @@ const narrativeServices = [
 
 const projects = [
   {
+    title: '易捷汽服项目',
+    image: projectAutoServiceSrc,
+    blurImage: projectEllipsePinkSrc,
+    blurClassName: 'project-gaussian-blur-auto-service',
+    imageClassName: 'project-card-image-auto-service',
+    gradient: 'linear-gradient(180deg, rgba(255, 85, 221, 0.38), rgba(170, 3, 126, 0.38))',
+    borderColor: '#fd51f4',
+    buttonGlow: '0 0 20px rgba(205, 1, 153, 0.5)',
+    description:
+      '中石化易捷旗下汽车服务品牌，提供洗车、保养、维修、美容等全链条汽服。依托加油站网点优势，标准化服务流程，让车主在加油同时享受便捷专业的汽车养护服务。',
+  },
+  {
     title: '新能源项目',
-    icon: BatteryCharging,
+    image: projectNewEnergySrc,
+    blurImage: projectStarSrc,
+    blurClassName: 'project-gaussian-blur-new-energy',
+    imageClassName: 'project-card-image-new-energy',
+    gradient: 'linear-gradient(180deg, rgba(38, 216, 14, 0.3), rgba(16, 137, 0, 0.3))',
+    borderColor: 'rgba(113, 254, 150, 0.63)',
+    buttonGlow: '0 0 20px rgba(1, 205, 59, 0.5)',
     description:
       '聚焦光伏、储能、充换电等清洁能源领域，打造“源网荷储”一体化解决方案。通过智能能源管理平台，实现多能互补与高效调度，助力企业降碳减排，构建绿色低碳的新型能源体系。',
   },
   {
-    title: '大数据风险预警项目',
-    icon: ShieldAlert,
-    description:
-      '基于多源数据融合与 AI 算法模型，构建全方位风险感知体系。实时监测业务运行异常，提前识别潜在风险点，提供智能预警与决策支持，为企业经营安全保驾护航。',
-  },
-  {
-    title: '工控安全安防项目',
-    icon: Factory,
-    description:
-      '针对工业控制系统网络安全需求，提供边界防护、入侵检测、安全审计等一体化解决方案。构建纵深防御体系，保障生产设施稳定运行，筑牢工业信息安全防线。',
-  },
-  {
-    title: '司机之家项目',
-    icon: Truck,
-    description:
-      '面向货运司机群体，打造集休息、餐饮、加油、维修于一体的综合服务驿站。提供暖心便民服务与数字化会员权益，改善司机从业环境，传递行业人文关怀。',
-  },
-  {
     title: '中石化油品项目',
-    icon: Fuel,
+    image: projectOilSrc,
+    imageClassName: 'project-card-image-oil',
+    blurClassName: 'project-gaussian-blur-oil',
+    gradient: 'linear-gradient(180deg, rgba(255, 105, 120, 0.38), rgba(146, 4, 18, 0.38))',
+    borderColor: 'rgba(251, 143, 143, 0.73)',
+    buttonGlow: '0 0 20px rgba(205, 15, 1, 0.5)',
     description:
       '依托中石化完善的油品供应链体系，提供高品质燃油产品与加注服务。严格品控保障油品质量，智慧加油站提升消费体验，为车主出行提供可靠能源保障。',
   },
   {
-    title: '中石化易捷线上商城项目',
-    icon: ShoppingBag,
+    title: '工控安全安防项目',
+    image: projectIndustrialSecuritySrc,
+    blurImage: projectEllipsePurpleSrc,
+    blurClassName: 'project-gaussian-blur-industrial-security',
+    imageClassName: 'project-card-image-industrial-security',
+    gradient: 'linear-gradient(180deg, rgba(190, 105, 255, 0.38), rgba(77, 4, 146, 0.38))',
+    borderColor: 'rgba(210, 126, 255, 0.84)',
+    buttonGlow: '0 0 20px rgba(137, 1, 205, 0.5)',
+    description:
+      '针对工业控制系统网络安全需求，提供边界防护、入侵检测、安全审计等一体化解决方案。构建纵深防御体系，保障生产设施稳定运行，筑牢工业信息安全防线。',
+  },
+  {
+    title: '易捷线上商城项目',
+    image: projectMallSrc,
+    blurImage: projectEllipseBlueSrc,
+    blurClassName: 'project-gaussian-blur-mall',
+    imageClassName: 'project-card-image-mall',
+    gradient: 'linear-gradient(180deg, rgba(85, 193, 255, 0.38), rgba(3, 61, 170, 0.38))',
+    borderColor: '#85beff',
+    buttonGlow: '0 0 20px rgba(1, 76, 205, 0.5)',
     description:
       '中石化易捷旗下电商平台，精选万余种商品涵盖日用、食品、车品等品类。线上下单配送到家或到店自提，融合会员权益体系，打造“人车生活”一站式消费场景。',
   },
   {
-    title: '易捷汽服项目',
-    icon: Wrench,
+    title: '中石化司机之家',
+    image: projectDriverHomeSrc,
+    imageClassName: 'project-card-image-driver-home',
+    blurClassName: 'project-gaussian-blur-driver-home',
+    gradient: 'linear-gradient(180deg, rgba(85, 255, 232, 0.38), rgba(3, 162, 170, 0.38))',
+    borderColor: 'rgba(59, 230, 210, 0.76)',
+    buttonGlow: '0 0 20px rgba(1, 171, 205, 0.5)',
     description:
-      '中石化易捷旗下汽车服务品牌，提供洗车、保养、维修、美容等全链条汽服。依托加油站网点优势，标准化服务流程，让车主在加油同时享受便捷专业的汽车养护服务。',
+      '面向货运司机群体，打造集休息、餐饮、加油、维修于一体的综合服务驿站。提供暖心便民服务与数字化会员权益，改善司机从业环境，传递行业人文关怀。',
   },
 ];
 
@@ -131,6 +164,7 @@ const servicesScrollViewportOffset = 3.9;
 function App() {
   const [activeSection, setActiveSection] = useState('home');
   const [menuOpen, setMenuOpen] = useState(false);
+  const [projectMarqueePaused, setProjectMarqueePaused] = useState(false);
   const floatingNavRef = useRef(null);
   const aboutStoryRef = useRef(null);
 
@@ -294,6 +328,14 @@ function App() {
 
     if (!target) {
       return false;
+    }
+
+    if (id === 'projects') {
+      window.scrollTo({
+        top: target.offsetTop,
+        behavior: scrollBehavior,
+      });
+      return true;
     }
 
     target.scrollIntoView({ behavior: scrollBehavior, block: 'start' });
@@ -515,28 +557,52 @@ function App() {
         <section id="projects" className="projects-section page-section" aria-labelledby="projects-title">
           <div className="container">
             <div className="section-heading">
-              <p className="eyebrow">Projects</p>
+              <p className="eyebrow">Project introduction</p>
               <h2 id="projects-title">项目介绍</h2>
               <p>围绕能源、风险、安全、消费与车主服务场景，构建可持续的数智化业务能力。</p>
             </div>
           </div>
 
           <div className="project-marquee" aria-label="项目卡片自动展示">
-            <div className="project-track">
+            <div className={`project-track ${projectMarqueePaused ? 'is-paused' : ''}`}>
               {scrollingProjects.map((project, index) => {
-                const Icon = project.icon;
-
                 return (
-                  <article className="project-card" key={`${project.title}-${index}`}>
-                    <span className="project-icon" aria-hidden="true">
-                      <Icon size={28} strokeWidth={1.8} />
+                  <article
+                    className="project-card"
+                    key={`${project.title}-${index}`}
+                    onMouseEnter={() => setProjectMarqueePaused(true)}
+                    onMouseLeave={() => setProjectMarqueePaused(false)}
+                    style={{
+                      '--project-gradient': project.gradient,
+                      '--project-border-color': project.borderColor,
+                      '--project-button-glow': project.buttonGlow,
+                    }}
+                  >
+                    <span className="project-visual" aria-hidden="true">
+                      {project.blurImage ? (
+                        <img
+                          className={`project-gaussian-blur project-gaussian-blur-image ${project.blurClassName}`}
+                          src={project.blurImage}
+                          alt=""
+                        />
+                      ) : project.blurClassName ? (
+                        <span className={`project-gaussian-blur ${project.blurClassName}`} />
+                      ) : null}
+                      {project.halo ? (
+                        <img className="project-card-halo" src={project.halo} alt="" />
+                      ) : null}
+                      <img
+                        className={`project-card-image ${project.imageClassName}`}
+                        src={project.image}
+                        alt=""
+                      />
                     </span>
                     <h3>{project.title}</h3>
                     <p>{project.description}</p>
-                    <a className="card-link" href="#about-us" aria-label={`了解${project.title}详情`}>
+                    <span className="project-card-button">
                       了解详情
-                      <ArrowRight size={17} aria-hidden="true" />
-                    </a>
+                      <img src={projectArrowSrc} alt="" aria-hidden="true" />
+                    </span>
                   </article>
                 );
               })}
