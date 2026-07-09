@@ -11,6 +11,14 @@ import StarBorder from './StarBorder.jsx';
 import SpotlightCard from './SpotlightCard.jsx';
 import TextType from './TextType.jsx';
 import TiltedCard from './TiltedCard.jsx';
+import companyDevelopmentCurveSrc from './assets/company-development/curve.svg';
+import companyDevelopmentImageSrc from './assets/company-development/image-layer.png';
+import companyDevelopmentMarker1Src from './assets/company-development/marker-1.svg';
+import companyDevelopmentMarker2Src from './assets/company-development/marker-2.svg';
+import companyDevelopmentMarker3Src from './assets/company-development/marker-3.svg';
+import companyDevelopmentMarker4Src from './assets/company-development/marker-4.svg';
+import companyDevelopmentMarker5Src from './assets/company-development/marker-5.svg';
+import companyDevelopmentTimelineSrc from './assets/company-development/timeline.svg';
 import projectArrowSrc from './assets/projects/project-arrow.svg';
 import projectAutoServiceSrc from './assets/projects/project-auto-service.png';
 import projectDriverHomeSrc from './assets/projects/project-driver-home.png';
@@ -30,7 +38,7 @@ const navItems = [
   { label: '关于冠德', id: 'about' },
   { label: '业务介绍', id: 'services' },
   { label: '项目介绍', id: 'projects' },
-  { label: '最新动态', id: 'news' },
+  { label: '公司发展节点', id: 'development' },
   { label: '当前工作', id: 'current-work' },
   { label: '招贤纳士', id: 'careers' },
   { label: '关于我们', id: 'about-us' },
@@ -149,13 +157,45 @@ const projects = [
   },
 ];
 
-const placeholderSections = [
+const companyDevelopmentMilestones = [
   {
-    id: 'news',
-    eyebrow: 'News',
-    title: '最新动态',
-    description: '这里预留公司新闻、项目进展和行业观察内容，后续可接入新闻列表或内容管理系统。',
+    date: '2022.3',
+    title: '公司成立',
+    description: '中国互联网起始阶段的概况20世纪90年代',
+    marker: companyDevelopmentMarker1Src,
+    className: 'development-milestone-1',
   },
+  {
+    date: '2022.6',
+    title: '互联网监管',
+    description: '政府在互联网发展中的监管角色随着互联网的不断发展',
+    marker: companyDevelopmentMarker2Src,
+    className: 'development-milestone-2',
+  },
+  {
+    date: '2023.4',
+    title: '摸索成长期',
+    description: '中国互联网行业处于探索成长期',
+    marker: companyDevelopmentMarker3Src,
+    className: 'development-milestone-3',
+  },
+  {
+    date: '2024.6',
+    title: '快速发展期',
+    description: '这一时期，移动互联网的兴起带来了巨大的变革',
+    marker: companyDevelopmentMarker4Src,
+    className: 'development-milestone-4',
+  },
+  {
+    date: '2025.9',
+    title: '成熟繁荣期',
+    description: '互联网经济的规模迅速扩大，“互联网＋”成为国家战略',
+    marker: companyDevelopmentMarker5Src,
+    className: 'development-milestone-5',
+  },
+];
+
+const placeholderSections = [
   {
     id: 'current-work',
     eyebrow: 'Current Work',
@@ -183,6 +223,7 @@ function App() {
   const floatingNavRef = useRef(null);
   const aboutStoryRef = useRef(null);
   const aboutStoryVideoRef = useRef(null);
+  const companyDevelopmentRef = useRef(null);
 
   const scrollingProjects = useMemo(() => [...projects, ...projects], []);
   const activeNavItem = navItems.find((item) => item.id === activeSection) ?? navItems[0];
@@ -324,6 +365,78 @@ function App() {
         .to(cardInner, { autoAlpha: 1, y: 0, duration: 0.28, stagger: 0.025 }, '<0.08')
         .to({}, { duration: 1.15 });
     }, story);
+
+    return () => ctx.revert();
+  }, []);
+
+  useEffect(() => {
+    const section = companyDevelopmentRef.current;
+
+    if (!section) {
+      return undefined;
+    }
+
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (reduceMotion) {
+      section.classList.add('is-reduced-motion');
+      return () => section.classList.remove('is-reduced-motion');
+    }
+
+    const ctx = gsap.context(() => {
+      const timelinePath = '.company-development-timeline';
+      const vectorLayer = '.company-development-curve';
+      const labels = '.development-milestone';
+
+      gsap.set(timelinePath, { clipPath: 'inset(0 100% 0 0)' });
+      gsap.set(vectorLayer, { autoAlpha: 0 });
+      gsap.set(labels, { autoAlpha: 0, y: 24 });
+
+      gsap.timeline({
+        defaults: { ease: 'power2.out' },
+        scrollTrigger: {
+          trigger: section,
+          start: 'top 65%',
+          once: true,
+        },
+      })
+        .to(
+          timelinePath,
+          {
+            clipPath: 'inset(0 0% 0 0)',
+            duration: 1.4,
+            ease: 'power2.inOut',
+          },
+          0,
+        )
+        .to(
+          vectorLayer,
+          {
+            autoAlpha: 1,
+            duration: 0.6,
+            ease: 'power1.out',
+          },
+          0.8,
+        )
+        .to(
+          labels,
+          {
+            y: 0,
+            duration: 1.5,
+            ease: 'power3.out',
+          },
+          1.5,
+        )
+        .to(
+          labels,
+          {
+            autoAlpha: 1,
+            duration: 1.2,
+            ease: 'power2.out',
+          },
+          1.8,
+        );
+    }, section);
 
     return () => ctx.revert();
   }, []);
@@ -778,6 +891,62 @@ function App() {
                 );
               })}
             </div>
+          </div>
+        </section>
+
+        <section
+          id="development"
+          ref={companyDevelopmentRef}
+          className="company-development-section"
+          aria-labelledby="development-title"
+        >
+          <div className="company-development-image-layer" aria-hidden="true">
+            <img src={companyDevelopmentImageSrc} alt="" />
+          </div>
+
+          <img
+            className="company-development-curve"
+            src={companyDevelopmentCurveSrc}
+            alt=""
+            aria-hidden="true"
+          />
+
+          <div className="company-development-mask" aria-hidden="true" />
+
+          <div className="company-development-inner">
+            <div className="company-development-heading">
+              <p className="company-development-eyebrow">The node of the company's development</p>
+              <h2 id="development-title">公司发展节点</h2>
+              <p>列举公司主要重要发展的节点，公司稳步发展中</p>
+            </div>
+
+            <img
+              className="company-development-timeline"
+              src={companyDevelopmentTimelineSrc}
+              alt=""
+              aria-hidden="true"
+            />
+
+            <ol className="development-milestones" aria-label="公司发展节点">
+              {companyDevelopmentMilestones.map((milestone) => (
+                <li
+                  className={`development-milestone ${milestone.className}`}
+                  key={`${milestone.date}-${milestone.title}`}
+                >
+                  <img
+                    className="development-milestone-marker"
+                    src={milestone.marker}
+                    alt=""
+                    aria-hidden="true"
+                  />
+                  <div className="development-milestone-copy">
+                    <time>{milestone.date}</time>
+                    <h3>{milestone.title}</h3>
+                    <p>{milestone.description}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
           </div>
         </section>
 

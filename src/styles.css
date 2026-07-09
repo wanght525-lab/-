@@ -1137,6 +1137,233 @@ img {
   flex: 0 0 auto;
 }
 
+.company-development-section {
+  position: relative;
+  display: flex;
+  min-height: 900px;
+  align-items: flex-start;
+  overflow: hidden;
+  background: #06090c;
+  scroll-margin-top: 0;
+  isolation: isolate;
+}
+
+.company-development-image-layer,
+.company-development-mask {
+  position: absolute;
+  max-width: none;
+  pointer-events: none;
+  user-select: none;
+}
+
+.company-development-image-layer {
+  z-index: 0;
+  top: 16%;
+  left: 0;
+  width: 110%;
+  height: 100.56%;
+}
+
+.company-development-image-layer img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  pointer-events: none;
+  user-select: none;
+}
+
+.company-development-mask {
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0) 0%, #000000 81.444%);
+}
+
+.company-development-inner {
+  position: relative;
+  z-index: 3;
+  width: min(var(--container), calc(100% - var(--gutter) * 2));
+  height: min(900px, calc((100vw - var(--gutter) * 2) * 0.625));
+  min-height: 620px;
+  margin: 0 auto;
+}
+
+.company-development-heading {
+  position: absolute;
+  z-index: 4;
+  top: 7.78%;
+  left: 0;
+  width: min(871px, 61%);
+}
+
+.company-development-eyebrow {
+  margin: 0;
+  color: #ff61da;
+  font-size: clamp(16px, 1.15vw, 22px);
+  font-weight: 500;
+  line-height: 2.09;
+}
+
+.company-development-heading h2 {
+  margin: 0;
+  color: #ffffff;
+  font-size: clamp(36px, 2.5vw, 48px);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 1.28;
+}
+
+.company-development-heading p:not(.company-development-eyebrow) {
+  margin: 10px 0 0;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: clamp(18px, 1.25vw, 24px);
+  font-weight: 500;
+  line-height: 1.67;
+}
+
+.company-development-curve,
+.company-development-timeline {
+  position: absolute;
+  max-width: none;
+  pointer-events: none;
+  user-select: none;
+  will-change: opacity, transform;
+}
+
+.company-development-curve {
+  z-index: 1;
+  top: 22.22%;
+  left: 50%;
+  width: min(1434.5px, calc(100% - var(--gutter) * 2));
+  height: min(577.749px, 64.2%);
+  opacity: 0;
+  transform: translateX(-50%);
+}
+
+.company-development-timeline {
+  z-index: 1;
+  top: 35.67%;
+  left: 0.1%;
+  width: 99.62%;
+  height: 51.31%;
+  clip-path: inset(0 100% 0 0);
+}
+
+.development-milestones {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.development-milestone {
+  position: absolute;
+  width: 11px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(24px);
+  will-change: opacity, transform;
+}
+
+.development-milestone-marker {
+  width: 11px;
+  height: var(--marker-height);
+  max-width: none;
+}
+
+.development-milestone-copy {
+  position: absolute;
+  top: var(--copy-top);
+  left: 26px;
+  width: var(--copy-width);
+}
+
+.development-milestone time {
+  display: block;
+  color: #ffffff;
+  font-size: clamp(18px, 1.25vw, 24px);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.development-milestone h3 {
+  margin: 16px 0 0;
+  color: #ffffff;
+  font-size: clamp(14px, 0.84vw, 16px);
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.development-milestone p {
+  margin: 2px 0 0;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: clamp(12px, 0.73vw, 14px);
+  font-weight: 400;
+  line-height: 1.72;
+  text-align: justify;
+}
+
+.development-milestone-1 {
+  top: 67.11%;
+  left: 5.14%;
+  --marker-height: 165px;
+  --copy-top: -6px;
+  --copy-width: 147px;
+}
+
+.development-milestone-2 {
+  top: 59.56%;
+  left: 23.89%;
+  --marker-height: 193px;
+  --copy-top: -7px;
+  --copy-width: 187px;
+}
+
+.development-milestone-3 {
+  top: 47.33%;
+  left: 43.33%;
+  --marker-height: 251px;
+  --copy-top: -12px;
+  --copy-width: 129px;
+}
+
+.development-milestone-4 {
+  top: 33.67%;
+  left: 59.72%;
+  --marker-height: 264px;
+  --copy-top: -12px;
+  --copy-width: 129px;
+}
+
+.development-milestone-5 {
+  top: 24%;
+  left: 76.81%;
+  --marker-height: 222px;
+  --copy-top: -8px;
+  --copy-width: 156px;
+}
+
+.company-development-section.is-reduced-motion .company-development-heading > *,
+.company-development-section.is-reduced-motion .company-development-curve,
+.company-development-section.is-reduced-motion .company-development-timeline,
+.company-development-section.is-reduced-motion .development-milestone {
+  opacity: 1;
+  visibility: visible;
+  clip-path: inset(0 0 0 0);
+  filter: none;
+  transform: none;
+}
+
+.company-development-section.is-reduced-motion .company-development-curve {
+  transform: translateX(-50%);
+}
+
 .placeholder-section {
   background: linear-gradient(180deg, rgba(10, 16, 24, 1), rgba(5, 7, 10, 1));
 }
@@ -1261,6 +1488,26 @@ img {
   .contact-panel {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  .company-development-section {
+    min-height: 760px;
+  }
+
+  .company-development-inner {
+    min-height: 720px;
+  }
+
+  .company-development-heading {
+    width: min(720px, 76%);
+  }
+
+  .development-milestone-copy {
+    left: 20px;
+  }
+
+  .development-milestone-2 {
+    --copy-width: 160px;
   }
 }
 
@@ -1562,6 +1809,129 @@ img {
     min-height: 44px;
     font-size: 14px;
   }
+
+  .company-development-section {
+    min-height: auto;
+    padding: 96px 0 84px;
+  }
+
+  .company-development-image-layer {
+    top: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .company-development-image-layer img {
+    object-position: 42% center;
+  }
+
+  .company-development-inner {
+    display: grid;
+    width: min(var(--container), calc(100% - var(--gutter) * 2));
+    height: auto;
+    min-height: 0;
+    gap: 34px;
+  }
+
+  .company-development-heading {
+    position: relative;
+    top: auto;
+    left: auto;
+    width: 100%;
+  }
+
+  .company-development-eyebrow {
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  .company-development-heading h2 {
+    margin-top: 8px;
+    font-size: clamp(30px, 8.6vw, 40px);
+  }
+
+  .company-development-heading p:not(.company-development-eyebrow) {
+    margin-top: 12px;
+    font-size: 16px;
+    line-height: 1.75;
+  }
+
+  .company-development-curve,
+  .company-development-timeline {
+    display: none;
+  }
+
+  .development-milestones {
+    position: relative;
+    display: grid;
+    gap: 20px;
+  }
+
+  .development-milestone,
+  .development-milestone-1,
+  .development-milestone-2,
+  .development-milestone-3,
+  .development-milestone-4,
+  .development-milestone-5 {
+    position: relative;
+    top: auto;
+    left: auto;
+    display: grid;
+    width: auto;
+    min-height: 116px;
+    grid-template-columns: 20px minmax(0, 1fr);
+    column-gap: 16px;
+  }
+
+  .development-milestone-marker {
+    display: none;
+  }
+
+  .development-milestone::before,
+  .development-milestone::after {
+    grid-column: 1;
+    justify-self: center;
+    content: "";
+  }
+
+  .development-milestone::before {
+    width: 11px;
+    height: 11px;
+    margin-top: 6px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 0 22px rgba(255, 97, 218, 0.52);
+  }
+
+  .development-milestone::after {
+    width: 2px;
+    height: calc(100% - 24px);
+    margin-top: 10px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.86), rgba(255, 255, 255, 0));
+  }
+
+  .development-milestone-copy {
+    position: static;
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    width: 100%;
+  }
+
+  .development-milestone time {
+    font-size: 22px;
+  }
+
+  .development-milestone h3 {
+    margin-top: 12px;
+    font-size: 16px;
+  }
+
+  .development-milestone p {
+    max-width: 280px;
+    margin-top: 4px;
+    font-size: 13px;
+    line-height: 1.7;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1576,6 +1946,21 @@ img {
 
   .project-track {
     animation: none !important;
+  }
+
+  .company-development-heading > *,
+  .company-development-curve,
+  .company-development-timeline,
+  .development-milestone {
+    opacity: 1 !important;
+    visibility: visible !important;
+    clip-path: inset(0 0 0 0) !important;
+    filter: none !important;
+    transform: none !important;
+  }
+
+  .company-development-curve {
+    transform: translateX(-50%) !important;
   }
 
   .about-story-section {
