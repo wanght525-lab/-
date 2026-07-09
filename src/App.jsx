@@ -11,7 +11,6 @@ import StarBorder from './StarBorder.jsx';
 import SpotlightCard from './SpotlightCard.jsx';
 import TextType from './TextType.jsx';
 import TiltedCard from './TiltedCard.jsx';
-import aboutBackgroundSrc from './assets/about-background.png';
 import projectArrowSrc from './assets/projects/project-arrow.svg';
 import projectAutoServiceSrc from './assets/projects/project-auto-service.png';
 import projectDriverHomeSrc from './assets/projects/project-driver-home.png';
@@ -173,6 +172,9 @@ const placeholderSections = [
 
 const heroAuroraColorStops = ['#7cff67', '#b497cf', '#5227ff'];
 const servicesScrollViewportOffset = 3.9;
+const aboutStoryVideoSrc = 'https://company-build-video.oss-cn-guangzhou.aliyuncs.com/%E5%85%AC%E5%8F%B8%E5%A4%A7%E6%A5%BC%E8%A7%86%E9%A2%91.mp4';
+const aboutStoryVideoDuration = 4;
+const aboutStoryVideoMidpoint = 2;
 
 function App() {
   const [activeSection, setActiveSection] = useState('home');
@@ -180,6 +182,7 @@ function App() {
   const [projectMarqueePaused, setProjectMarqueePaused] = useState(false);
   const floatingNavRef = useRef(null);
   const aboutStoryRef = useRef(null);
+  const aboutStoryVideoRef = useRef(null);
 
   const scrollingProjects = useMemo(() => [...projects, ...projects], []);
   const activeNavItem = navItems.find((item) => item.id === activeSection) ?? navItems[0];
@@ -323,6 +326,148 @@ function App() {
     }, story);
 
     return () => ctx.revert();
+  }, []);
+
+  useEffect(() => {
+    const story = aboutStoryRef.current;
+    const video = aboutStoryVideoRef.current;
+
+    if (!story || !video || !aboutStoryVideoSrc) {
+      return undefined;
+    }
+
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (reduceMotion) {
+      return undefined;
+    }
+
+    let isBound = false;
+    let frameId = 0;
+    let targetTime = 0;
+    let displayedTime = 0;
+    let isAnimating = false;
+
+    const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
+
+    const getVideoEndTime = () => {
+      if (Number.isFinite(video.duration) && video.duration > 0) {
+        return Math.min(aboutStoryVideoDuration, video.duration);
+      }
+
+      return aboutStoryVideoDuration;
+    };
+
+    const getScrollStops = () => {
+      const viewportHeight = window.innerHeight || document.documentElement.clientHeight || 1;
+      const start = story.offsetTop;
+      const end = Math.max(start + 1, story.offsetTop + story.offsetHeight - viewportHeight);
+      const servicesAnchor = document.getElementById('services');
+      const rawServicesStart = servicesAnchor
+        ? story.offsetTop + servicesAnchor.offsetTop
+        : start + (end - start) / 2;
+      const servicesStart = clamp(rawServicesStart, start + 1, end - 1);
+
+      return { start, servicesStart, end };
+    };
+
+    const getTargetTime = () => {
+      const { start, servicesStart, end } = getScrollStops();
+      const scrollY = window.scrollY || window.pageYOffset || 0;
+      const endTime = getVideoEndTime();
+      const midpointTime = Math.min(aboutStoryVideoMidpoint, endTime);
+
+      if (scrollY <= start) return 0;
+      if (scrollY >= end) return endTime;
+
+      if (scrollY <= servicesStart) {
+        const progress = (scrollY - start) / (servicesStart - start);
+        return clamp(progress, 0, 1) * midpointTime;
+      }
+
+      const progress = (scrollY - servicesStart) / (end - servicesStart);
+      return midpointTime + clamp(progress, 0, 1) * (endTime - midpointTime);
+    };
+
+    const seekVideo = (time) => {
+      if (video.seeking) return;
+
+      try {
+        if (Math.abs(video.currentTime - time) > 0.016) {
+          video.currentTime = time;
+        }
+
+        if (!video.paused) {
+          video.pause();
+        }
+      } catch {
+        // Browsers can reject seeks briefly while media state is changing.
+      }
+    };
+
+    const animateVideoToTarget = () => {
+      frameId = 0;
+      const delta = targetTime - displayedTime;
+
+      if (Math.abs(delta) < 0.01) {
+        displayedTime = targetTime;
+      } else {
+        displayedTime += delta * 0.24;
+      }
+
+      seekVideo(displayedTime);
+
+      if (Math.abs(targetTime - displayedTime) > 0.01 || Math.abs(video.currentTime - targetTime) > 0.04) {
+        frameId = window.requestAnimationFrame(animateVideoToTarget);
+      } else {
+        isAnimating = false;
+      }
+    };
+
+    const requestSync = () => {
+      targetTime = getTargetTime();
+
+      if (Math.abs(targetTime - displayedTime) > 0.85) {
+        displayedTime = targetTime;
+        seekVideo(displayedTime);
+      }
+
+      if (!isAnimating) {
+        isAnimating = true;
+        frameId = window.requestAnimationFrame(animateVideoToTarget);
+      }
+    };
+
+    const requestInitialSync = () => {
+      targetTime = getTargetTime();
+      displayedTime = targetTime;
+      seekVideo(displayedTime);
+    };
+
+    const bindScrollSync = () => {
+      if (isBound) return;
+      isBound = true;
+      video.pause();
+      window.addEventListener('scroll', requestSync, { passive: true });
+      window.addEventListener('resize', requestSync);
+      requestInitialSync();
+    };
+
+    if (video.readyState >= 1) {
+      bindScrollSync();
+    } else {
+      video.addEventListener('loadedmetadata', bindScrollSync, { once: true });
+    }
+
+    return () => {
+      video.removeEventListener('loadedmetadata', bindScrollSync);
+      window.removeEventListener('scroll', requestSync);
+      window.removeEventListener('resize', requestSync);
+
+      if (frameId) {
+        window.cancelAnimationFrame(frameId);
+      }
+    };
   }, []);
 
   const scrollToSection = (id, behavior = 'smooth') => {
@@ -513,8 +658,17 @@ function App() {
           <span id="services" className="story-anchor story-anchor-services" aria-hidden="true" />
 
           <div className="about-story-sticky">
-            <img className="about-story-bg" src={aboutBackgroundSrc} alt="" aria-hidden="true" />
-            <div className="about-story-shade" aria-hidden="true" />
+            {aboutStoryVideoSrc ? (
+              <video
+                ref={aboutStoryVideoRef}
+                className="about-story-video"
+                src={aboutStoryVideoSrc}
+                muted
+                playsInline
+                preload="auto"
+                aria-hidden="true"
+              />
+            ) : null}
 
             <div className="story-stage">
               <article className="story-state story-state-1">
