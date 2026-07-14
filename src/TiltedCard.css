@@ -3,7 +3,7 @@
   width: var(--project-card-width);
   height: var(--project-card-height);
   flex: 0 0 auto;
-  perspective: 900px;
+  perspective: 1400px;
   transform-style: preserve-3d;
 }
 
@@ -19,6 +19,7 @@
 .tilted-card-surface {
   width: 100%;
   height: 100%;
+  backface-visibility: hidden;
   transform: translateZ(0);
 }
 
@@ -35,6 +36,7 @@
   place-items: center;
   transform-style: preserve-3d;
   transform-origin: center;
+  backface-visibility: hidden;
   will-change: transform;
 }
 

@@ -6,9 +6,9 @@ import {
 } from 'lucide-react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { motion } from 'motion/react';
 import Aurora from './Aurora.jsx';
 import StarBorder from './StarBorder.jsx';
-import SpotlightCard from './SpotlightCard.jsx';
 import TextType from './TextType.jsx';
 import TiltedCard from './TiltedCard.jsx';
 import companyDevelopmentCurveSrc from './assets/company-development/curve.svg';
@@ -30,12 +30,22 @@ import projectMallSrc from './assets/projects/project-mall.png';
 import projectNewEnergySrc from './assets/projects/project-new-energy.png';
 import projectOilSrc from './assets/projects/project-oil.png';
 import projectStarSrc from './assets/projects/project-star.svg';
+import service01Src from './assets/services/service-01.svg';
+import service01ActiveSrc from './assets/services/service-01-active.svg';
+import service02Src from './assets/services/service-02.svg';
+import service02ActiveSrc from './assets/services/service-02-active.svg';
+import service03Src from './assets/services/service-03.svg';
+import service03ActiveSrc from './assets/services/service-03-active.svg';
+import service04Src from './assets/services/service-04.svg';
+import service04ActiveSrc from './assets/services/service-04-active.svg';
+import service05Src from './assets/services/service-05.svg';
+import service05ActiveSrc from './assets/services/service-05-active.svg';
 
 gsap.registerPlugin(ScrollTrigger);
 
 const navItems = [
   { label: '首页', id: 'home' },
-  { label: '关于冠德', id: 'about' },
+  { label: '公司简介', id: 'company-profile' },
   { label: '业务介绍', id: 'services' },
   { label: '项目介绍', id: 'projects' },
   { label: '公司发展节点', id: 'development' },
@@ -44,33 +54,58 @@ const navItems = [
   { label: '关于我们', id: 'about-us' },
 ];
 
-const narrativeServices = [
+const services = [
   {
-    title: '研发',
-    variant: 'wide',
-    description:
-      '提供数智创新研究，包括传统业务与数字化技术的创新研究和研发、大数据应用实践研究和应用、智能化设备与设施研发、行业数智化解决方案的研究和应用。',
-  },
-  {
-    title: '交付',
-    variant: 'wide',
-    description: '提供应用开发和和软件产品开发、测试、中心部署和企业属地运维技术指导和支持。',
-  },
-  {
+    id: 'consulting',
+    number: '01',
     title: '咨询',
-    description: '为中石化销售板块和系统外有关单位提供信息和数字化转型发展战略规划和',
-    descriptionTail: '架构设计',
+    icon: service01Src,
+    activeIcon: service01ActiveSrc,
+    column: 'left',
+    description: '为中石化销售板块和系统外有关单位提供信息和数字化转型发展战略规划和架构设计。',
   },
   {
+    id: 'design',
+    number: '02',
     title: '设计',
-    description: '提供公司产品及服务方案售前技术支持，拥有从设计，生产到运营的',
-    descriptionTail: '全过程产业链。',
+    icon: service02Src,
+    activeIcon: service02ActiveSrc,
+    column: 'left',
+    description: '提供公司产品及服务方案售前技术支持，拥有从设计、生产到运营的全过程产业链。',
   },
   {
+    id: 'research',
+    number: '03',
+    title: '研发',
+    icon: service03Src,
+    activeIcon: service03ActiveSrc,
+    column: 'center',
+    description: '提供数智创新研究，包括传统业务与数字化技术的创新研究和研发、大数据应用实践研究和应用、智能化设备与设施研发、行业数智化解决方案的研究和应用。',
+  },
+  {
+    id: 'delivery',
+    number: '04',
+    title: '交付',
+    icon: service04Src,
+    activeIcon: service04ActiveSrc,
+    column: 'right',
+    description: '提供应用开发和软件产品开发、测试、中心部署和企业属地运维技术指导和支持。',
+  },
+  {
+    id: 'operations',
+    number: '05',
     title: '运营',
+    icon: service05Src,
+    activeIcon: service05ActiveSrc,
+    column: 'right',
     description: '提供应用运营支持，包括应用推广实施、培训、运维、需求及问题反馈等。',
   },
 ];
+
+const serviceMotionTransition = {
+  duration: 0.5,
+  ease: [0, 0, 0.58, 1],
+};
 
 const projects = [
   {
@@ -211,18 +246,16 @@ const placeholderSections = [
 ];
 
 const heroAuroraColorStops = ['#7cff67', '#b497cf', '#5227ff'];
-const servicesScrollViewportOffset = 3.9;
-const aboutStoryVideoSrc = 'https://company-build-video.oss-cn-guangzhou.aliyuncs.com/%E5%85%AC%E5%8F%B8%E5%A4%A7%E6%A5%BC%E8%A7%86%E9%A2%91.mp4';
-const aboutStoryVideoDuration = 4;
-const aboutStoryVideoMidpoint = 2;
+const companyProfileVideoSrc = 'https://company-build-video.oss-cn-guangzhou.aliyuncs.com/%E5%85%AC%E5%8F%B8%E5%A4%A7%E6%A5%BC%E8%A7%86%E9%A2%91%202.mp4';
 
 function App() {
   const [activeSection, setActiveSection] = useState('home');
   const [menuOpen, setMenuOpen] = useState(false);
   const [projectMarqueePaused, setProjectMarqueePaused] = useState(false);
+  const [activeService, setActiveService] = useState(null);
   const floatingNavRef = useRef(null);
-  const aboutStoryRef = useRef(null);
-  const aboutStoryVideoRef = useRef(null);
+  const companyProfileRef = useRef(null);
+  const companyProfileVideoRef = useRef(null);
   const companyDevelopmentRef = useRef(null);
 
   const scrollingProjects = useMemo(() => [...projects, ...projects], []);
@@ -277,96 +310,37 @@ function App() {
   }, [menuOpen]);
 
   useEffect(() => {
-    const story = aboutStoryRef.current;
+    const section = companyProfileRef.current;
+    const video = companyProfileVideoRef.current;
 
-    if (!story) {
-      return undefined;
-    }
+    if (!section || !video) return undefined;
 
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     if (reduceMotion) {
-      story.classList.add('is-reduced-motion');
-      return () => story.classList.remove('is-reduced-motion');
+      video.pause();
+      return undefined;
     }
 
-    const ctx = gsap.context(() => {
-      const states = gsap.utils.toArray('.story-state');
-      const cards = gsap.utils.toArray('.story-service-card');
-      const cardInner = gsap.utils.toArray('.story-service-card h3, .story-service-card p');
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && entry.intersectionRatio >= 0.35) {
+          video.play().catch(() => {
+            // Some browsers can still block programmatic playback by policy.
+          });
+        } else {
+          video.pause();
+        }
+      },
+      { threshold: [0, 0.35, 0.75] },
+    );
 
-      gsap.set(states, { autoAlpha: 0, y: 16, filter: 'blur(6px)' });
-      gsap.set(cards, {
-        autoAlpha: 0,
-        y: 18,
-        scale: 0.992,
-        filter: 'blur(8px)',
-      });
-      gsap.set(cardInner, { autoAlpha: 0, y: 8 });
+    observer.observe(section);
 
-      const timeline = gsap.timeline({
-        defaults: { ease: 'power2.out' },
-        scrollTrigger: {
-          trigger: story,
-          start: 'top top',
-          end: 'bottom bottom',
-          scrub: 0.9,
-          invalidateOnRefresh: true,
-        },
-      });
-
-      timeline
-        .to({}, { duration: 0.86 })
-        .to(
-          '.story-state-1',
-          { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.42 },
-        )
-        .to({}, { duration: 0.52 })
-        .to(
-          '.story-state-2',
-          { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.42 },
-        )
-        .to({}, { duration: 0.68 })
-        .to('.story-state-1, .story-state-2', {
-          autoAlpha: 0,
-          y: -20,
-          filter: 'blur(6px)',
-          duration: 0.36,
-        })
-        .to({}, { duration: 0.52 })
-        .to(
-          '.story-state-3',
-          { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.42 },
-        )
-        .to({}, { duration: 0.38 })
-        .to('.story-state-3', {
-          autoAlpha: 0,
-          y: 0,
-          filter: 'blur(0px)',
-          duration: 0.2,
-        })
-        .to(
-          '.story-state-4',
-          { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.2 },
-          '<',
-        )
-        .to(
-          cards,
-          {
-            autoAlpha: 1,
-            y: 0,
-            scale: 1,
-            filter: 'blur(0px)',
-            duration: 0.42,
-            stagger: { each: 0.07, from: 'start' },
-          },
-          '<0.12',
-        )
-        .to(cardInner, { autoAlpha: 1, y: 0, duration: 0.28, stagger: 0.025 }, '<0.08')
-        .to({}, { duration: 1.15 });
-    }, story);
-
-    return () => ctx.revert();
+    return () => {
+      observer.disconnect();
+      video.pause();
+    };
   }, []);
 
   useEffect(() => {
@@ -384,10 +358,23 @@ function App() {
     }
 
     const ctx = gsap.context(() => {
+      const headingEyebrow = '.company-development-eyebrow';
+      const headingTitle = '.company-development-heading h2';
+      const headingLead = '.company-development-heading p:not(.company-development-eyebrow)';
       const timelinePath = '.company-development-timeline';
       const vectorLayer = '.company-development-curve';
       const labels = '.development-milestone';
 
+      gsap.set(headingEyebrow, { autoAlpha: 0, y: 36 });
+      gsap.set(headingTitle, {
+        autoAlpha: 0,
+        y: 118,
+        scale: 1.18,
+        clipPath: 'inset(0 0 100% 0)',
+        filter: 'blur(10px)',
+        transformOrigin: '0% 100%',
+      });
+      gsap.set(headingLead, { autoAlpha: 0, y: 42, filter: 'blur(8px)' });
       gsap.set(timelinePath, { clipPath: 'inset(0 100% 0 0)' });
       gsap.set(vectorLayer, { autoAlpha: 0 });
       gsap.set(labels, { autoAlpha: 0, y: 24 });
@@ -397,9 +384,43 @@ function App() {
         scrollTrigger: {
           trigger: section,
           start: 'top 65%',
-          once: true,
+          toggleActions: 'restart none restart reset',
         },
       })
+        .to(
+          headingTitle,
+          {
+            autoAlpha: 1,
+            y: 0,
+            scale: 1,
+            clipPath: 'inset(0 0 0% 0)',
+            filter: 'blur(0px)',
+            duration: 1.2,
+            ease: 'power4.out',
+          },
+          0,
+        )
+        .to(
+          headingEyebrow,
+          {
+            autoAlpha: 1,
+            y: 0,
+            duration: 0.95,
+            ease: 'power3.out',
+          },
+          0.18,
+        )
+        .to(
+          headingLead,
+          {
+            autoAlpha: 1,
+            y: 0,
+            filter: 'blur(0px)',
+            duration: 1.05,
+            ease: 'power3.out',
+          },
+          0.45,
+        )
         .to(
           timelinePath,
           {
@@ -407,7 +428,7 @@ function App() {
             duration: 1.4,
             ease: 'power2.inOut',
           },
-          0,
+          0.58,
         )
         .to(
           vectorLayer,
@@ -416,7 +437,7 @@ function App() {
             duration: 0.6,
             ease: 'power1.out',
           },
-          0.8,
+          1.38,
         )
         .to(
           labels,
@@ -425,7 +446,7 @@ function App() {
             duration: 1.5,
             ease: 'power3.out',
           },
-          1.5,
+          2.08,
         )
         .to(
           labels,
@@ -434,7 +455,7 @@ function App() {
             duration: 1.2,
             ease: 'power2.out',
           },
-          1.8,
+          2.38,
         );
     }, section);
 
@@ -442,158 +463,116 @@ function App() {
   }, []);
 
   useEffect(() => {
-    const story = aboutStoryRef.current;
-    const video = aboutStoryVideoRef.current;
-
-    if (!story || !video || !aboutStoryVideoSrc) {
-      return undefined;
-    }
-
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     if (reduceMotion) {
       return undefined;
     }
 
-    let isBound = false;
-    let frameId = 0;
-    let targetTime = 0;
-    let displayedTime = 0;
-    let isAnimating = false;
+    const ctx = gsap.context(() => {
+      const revealBlocks = gsap.utils.toArray(
+        '.services-section .services-heading, .projects-section .section-heading, .placeholder-section .placeholder-panel, .contact-section .contact-panel',
+      );
 
-    const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
+      revealBlocks.forEach((block, index) => {
+        const section = block.closest('section') ?? block;
+        const eyebrow = block.querySelector('.eyebrow');
+        const title = block.querySelector('h2');
+        const supporting = Array.from(
+          block.querySelectorAll('p:not(.eyebrow), .primary-action'),
+        );
 
-    const getVideoEndTime = () => {
-      if (Number.isFinite(video.duration) && video.duration > 0) {
-        return Math.min(aboutStoryVideoDuration, video.duration);
-      }
+        gsap.set(eyebrow, { autoAlpha: 0, y: 34 });
+        gsap.set(title, {
+          autoAlpha: 0,
+          y: 126,
+          scale: 1.22,
+          clipPath: 'inset(0 0 100% 0)',
+          filter: 'blur(12px)',
+          transformOrigin: '0% 100%',
+        });
+        gsap.set(supporting, { autoAlpha: 0, y: 58, filter: 'blur(10px)' });
 
-      return aboutStoryVideoDuration;
-    };
+        const tl = gsap.timeline({
+          defaults: { ease: 'power3.out' },
+          scrollTrigger: {
+            trigger: section,
+            start: 'top 72%',
+            toggleActions: 'restart none restart reset',
+            refreshPriority: index + 20,
+          },
+        });
 
-    const getScrollStops = () => {
-      const viewportHeight = window.innerHeight || document.documentElement.clientHeight || 1;
-      const start = story.offsetTop;
-      const end = Math.max(start + 1, story.offsetTop + story.offsetHeight - viewportHeight);
-      const servicesAnchor = document.getElementById('services');
-      const rawServicesStart = servicesAnchor
-        ? story.offsetTop + servicesAnchor.offsetTop
-        : start + (end - start) / 2;
-      const servicesStart = clamp(rawServicesStart, start + 1, end - 1);
+        tl.to(
+          title,
+          {
+            autoAlpha: 1,
+            y: 0,
+            scale: 1,
+            clipPath: 'inset(0 0 0% 0)',
+            filter: 'blur(0px)',
+            duration: 1.35,
+            ease: 'power4.out',
+          },
+          0,
+        )
+          .to(
+            eyebrow,
+            {
+              autoAlpha: 1,
+              y: 0,
+              duration: 0.95,
+              ease: 'power3.out',
+            },
+            0.18,
+          )
+          .to(
+            supporting,
+            {
+              autoAlpha: 1,
+              y: 0,
+              filter: 'blur(0px)',
+              duration: 1.1,
+              stagger: 0.1,
+              ease: 'power3.out',
+            },
+            0.48,
+          );
+      });
 
-      return { start, servicesStart, end };
-    };
+      gsap.fromTo(
+        '.project-marquee',
+        {
+          autoAlpha: 0,
+          y: 96,
+          scale: 0.965,
+          filter: 'blur(14px)',
+          clipPath: 'inset(12% 0 12% 0)',
+        },
+        {
+          autoAlpha: 1,
+          y: 0,
+          scale: 1,
+          filter: 'blur(0px)',
+          clipPath: 'inset(0% 0 0% 0)',
+          duration: 1.45,
+          ease: 'power4.out',
+          scrollTrigger: {
+            trigger: '.projects-section',
+            start: 'top 56%',
+            toggleActions: 'restart none restart reset',
+            refreshPriority: 24,
+          },
+        },
+      );
+    });
 
-    const getTargetTime = () => {
-      const { start, servicesStart, end } = getScrollStops();
-      const scrollY = window.scrollY || window.pageYOffset || 0;
-      const endTime = getVideoEndTime();
-      const midpointTime = Math.min(aboutStoryVideoMidpoint, endTime);
-
-      if (scrollY <= start) return 0;
-      if (scrollY >= end) return endTime;
-
-      if (scrollY <= servicesStart) {
-        const progress = (scrollY - start) / (servicesStart - start);
-        return clamp(progress, 0, 1) * midpointTime;
-      }
-
-      const progress = (scrollY - servicesStart) / (end - servicesStart);
-      return midpointTime + clamp(progress, 0, 1) * (endTime - midpointTime);
-    };
-
-    const seekVideo = (time) => {
-      if (video.seeking) return;
-
-      try {
-        if (Math.abs(video.currentTime - time) > 0.016) {
-          video.currentTime = time;
-        }
-
-        if (!video.paused) {
-          video.pause();
-        }
-      } catch {
-        // Browsers can reject seeks briefly while media state is changing.
-      }
-    };
-
-    const animateVideoToTarget = () => {
-      frameId = 0;
-      const delta = targetTime - displayedTime;
-
-      if (Math.abs(delta) < 0.01) {
-        displayedTime = targetTime;
-      } else {
-        displayedTime += delta * 0.24;
-      }
-
-      seekVideo(displayedTime);
-
-      if (Math.abs(targetTime - displayedTime) > 0.01 || Math.abs(video.currentTime - targetTime) > 0.04) {
-        frameId = window.requestAnimationFrame(animateVideoToTarget);
-      } else {
-        isAnimating = false;
-      }
-    };
-
-    const requestSync = () => {
-      targetTime = getTargetTime();
-
-      if (Math.abs(targetTime - displayedTime) > 0.85) {
-        displayedTime = targetTime;
-        seekVideo(displayedTime);
-      }
-
-      if (!isAnimating) {
-        isAnimating = true;
-        frameId = window.requestAnimationFrame(animateVideoToTarget);
-      }
-    };
-
-    const requestInitialSync = () => {
-      targetTime = getTargetTime();
-      displayedTime = targetTime;
-      seekVideo(displayedTime);
-    };
-
-    const bindScrollSync = () => {
-      if (isBound) return;
-      isBound = true;
-      video.pause();
-      window.addEventListener('scroll', requestSync, { passive: true });
-      window.addEventListener('resize', requestSync);
-      requestInitialSync();
-    };
-
-    if (video.readyState >= 1) {
-      bindScrollSync();
-    } else {
-      video.addEventListener('loadedmetadata', bindScrollSync, { once: true });
-    }
-
-    return () => {
-      video.removeEventListener('loadedmetadata', bindScrollSync);
-      window.removeEventListener('scroll', requestSync);
-      window.removeEventListener('resize', requestSync);
-
-      if (frameId) {
-        window.cancelAnimationFrame(frameId);
-      }
-    };
+    return () => ctx.revert();
   }, []);
 
   const scrollToSection = (id, behavior = 'smooth') => {
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const scrollBehavior = reduceMotion ? 'auto' : behavior;
-
-    if (id === 'services' && aboutStoryRef.current && !reduceMotion) {
-      window.scrollTo({
-        top: aboutStoryRef.current.offsetTop + window.innerHeight * servicesScrollViewportOffset,
-        behavior: scrollBehavior,
-      });
-      return true;
-    }
 
     const target = document.getElementById(id);
 
@@ -648,6 +627,14 @@ function App() {
 
     if (scrollToSection(id)) {
       window.history.pushState(null, '', `#${id}`);
+    }
+  };
+
+  const supportsServiceHover = () => window.matchMedia('(min-width: 761px)').matches;
+
+  const activateService = (serviceId) => {
+    if (supportsServiceHover()) {
+      setActiveService(serviceId);
     }
   };
 
@@ -763,73 +750,71 @@ function App() {
         </section>
 
         <section
-          id="about"
-          ref={aboutStoryRef}
-          className="about-story-section"
-          aria-labelledby="about-title"
+          id="company-profile"
+          ref={companyProfileRef}
+          className="company-profile-section"
+          aria-label="公司简介"
         >
-          <span id="services" className="story-anchor story-anchor-services" aria-hidden="true" />
+          <video
+            ref={companyProfileVideoRef}
+            className="company-profile-video"
+            src={companyProfileVideoSrc}
+            aria-hidden="true"
+            disablePictureInPicture
+            loop
+            muted
+            playsInline
+            preload="metadata"
+          />
+        </section>
 
-          <div className="about-story-sticky">
-            {aboutStoryVideoSrc ? (
-              <video
-                ref={aboutStoryVideoRef}
-                className="about-story-video"
-                src={aboutStoryVideoSrc}
-                muted
-                playsInline
-                preload="auto"
-                aria-hidden="true"
-              />
-            ) : null}
+        <section id="services" className="services-section" aria-labelledby="services-title">
+          <div className="container">
+            <div className="services-heading">
+              <p className="eyebrow">ABOUT GUANDE</p>
+              <h2 id="services-title">业务介绍</h2>
+              <p>以咨询、设计、研发、交付、运营构成完整服务链路，支撑企业数智化转型。</p>
+            </div>
 
-            <div className="story-stage">
-              <article className="story-state story-state-1">
-                <p className="story-eyebrow">ABOUT GUANDE</p>
-                <h2 id="about-title">冠德数智科技（广州）有限公司</h2>
-              </article>
+            <div
+              className={`services-grid ${activeService ? `is-active-${activeService}` : ''}`.trim()}
+              aria-label="业务介绍"
+              onMouseLeave={() => setActiveService(null)}
+            >
+              {services.map((service) => {
+                const isActive = activeService === service.id;
+                const isCoveredSibling = activeService
+                  && services.find((item) => item.id === activeService)?.column === service.column
+                  && !isActive;
 
-              <article className="story-state story-state-2">
-                <p className="story-eyebrow">ABOUT GUANDE</p>
-                <h2>冠德数智科技（广州）有限公司</h2>
-                <p className="story-body">
-                  冠德数智科技（广州）有限公司是中国石化销售股份有限公司（以下简称“销售公司”）贯彻国家关于推动数字经济与实体经济深度融合的战略规划，落实中国石化集团公司党组大力推进数字化转型的部署要求，于2022年5月组建的全资子公司，是聚焦于数字化转型、专注于数智化技术研发和服务的数智化赋能科技、数智化专业运营公司。
-                </p>
-              </article>
-
-              <article className="story-state story-state-3">
-                <p className="story-eyebrow">ABOUT GUANDE</p>
-                <h2>业务介绍</h2>
-                <p className="story-lead">
-                  以咨询、设计、研发、交付、运营构成完整服务链路，支撑企业数智化转型。
-                </p>
-              </article>
-
-              <article className="story-state story-state-4">
-                <p className="story-eyebrow">ABOUT GUANDE</p>
-                <h2>业务介绍</h2>
-                <p className="story-lead">
-                  以咨询、设计、研发、交付、运营构成完整服务链路，支撑企业数智化转型。
-                </p>
-
-                <div className="story-service-grid" aria-label="业务介绍服务项目">
-                  {narrativeServices.map((service) => (
-                    <SpotlightCard
-                      className={`story-service-card ${service.variant === 'wide' ? 'is-wide' : ''}`}
-                      key={service.title}
-                      spotlightColor="rgba(255, 255, 255, 0.24)"
-                    >
-                      <h3>{service.title}</h3>
-                      <p>
-                        {service.description}
-                        {service.descriptionTail ? (
-                          <span className="story-service-card-tail">{service.descriptionTail}</span>
-                        ) : null}
-                      </p>
-                    </SpotlightCard>
-                  ))}
-                </div>
-              </article>
+                return (
+                  <motion.button
+                    className={`service-card service-card--${service.id} ${isActive ? 'is-active' : ''}`.trim()}
+                    type="button"
+                    key={service.id}
+                    layout
+                    transition={serviceMotionTransition}
+                    animate={{
+                      opacity: isCoveredSibling ? 0 : 1,
+                      y: isCoveredSibling ? 24 : 0,
+                    }}
+                    aria-expanded={isActive}
+                    onMouseEnter={() => activateService(service.id)}
+                    onFocus={() => activateService(service.id)}
+                    onBlur={() => setActiveService(null)}
+                  >
+                    <span className="service-card-content">
+                      <span className="service-card-number-stack" aria-hidden="true">
+                        <img className="service-card-number" src={service.icon} alt="" />
+                        <img className="service-card-number service-card-number--active" src={service.activeIcon} alt="" />
+                      </span>
+                      <span className="sr-only">{service.number}</span>
+                      <span className="service-card-title">{service.title}</span>
+                    </span>
+                    <span className="service-card-description">{service.description}</span>
+                  </motion.button>
+                );
+              })}
             </div>
           </div>
         </section>

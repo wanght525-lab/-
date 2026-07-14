@@ -3,9 +3,9 @@ import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } fro
 import './TiltedCard.css';
 
 const springValues = {
-  damping: 28,
-  stiffness: 120,
-  mass: 1.5,
+  damping: 34,
+  stiffness: 110,
+  mass: 1.6,
 };
 
 export default function TiltedCard({
@@ -14,8 +14,8 @@ export default function TiltedCard({
   foregroundContent = null,
   onMouseEnter,
   onMouseLeave,
-  rotateAmplitude = 4.5,
-  scaleOnHover = 1.012,
+  rotateAmplitude = 2.25,
+  scaleOnHover = 1.006,
   style,
 }) {
   const cardRef = useRef(null);
@@ -28,8 +28,8 @@ export default function TiltedCard({
   const rotateX = useSpring(useMotionValue(0), springValues);
   const rotateY = useSpring(useMotionValue(0), springValues);
   const scale = useSpring(1, springValues);
-  const foregroundX = useSpring(useTransform(pointerX, [-1, 1], [-4, 4]), springValues);
-  const foregroundY = useSpring(useTransform(pointerY, [-1, 1], [-3, 3]), springValues);
+  const foregroundX = useSpring(useTransform(pointerX, [-1, 1], [-2, 2]), springValues);
+  const foregroundY = useSpring(useTransform(pointerY, [-1, 1], [-1.5, 1.5]), springValues);
   const foregroundZ = useSpring(0, springValues);
   const foregroundScale = useSpring(1, springValues);
 
@@ -51,8 +51,8 @@ export default function TiltedCard({
 
     if (!prefersReducedMotion) {
       scale.set(scaleOnHover);
-      foregroundZ.set(52);
-      foregroundScale.set(1.035);
+      foregroundZ.set(24);
+      foregroundScale.set(1.012);
     }
 
     onMouseEnter?.(event);
