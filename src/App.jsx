@@ -5,12 +5,14 @@ import {
   X,
 } from 'lucide-react';
 import gsap from 'gsap';
+import { CustomEase } from 'gsap/CustomEase';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { motion } from 'motion/react';
 import Aurora from './Aurora.jsx';
 import StarBorder from './StarBorder.jsx';
 import TextType from './TextType.jsx';
 import TiltedCard from './TiltedCard.jsx';
+import companyProfileFloorCutoutSrc from './assets/company-profile/floor-cutout.png';
 import companyDevelopmentCurveSrc from './assets/company-development/curve.svg';
 import companyDevelopmentImageSrc from './assets/company-development/image-layer.png';
 import companyDevelopmentMarker1Src from './assets/company-development/marker-1.svg';
@@ -41,7 +43,9 @@ import service04ActiveSrc from './assets/services/service-04-active.svg';
 import service05Src from './assets/services/service-05.svg';
 import service05ActiveSrc from './assets/services/service-05-active.svg';
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, CustomEase);
+
+const companyProfileInOutEase = CustomEase.create('company-profile-in-out', '0.5,0,0.5,1');
 
 const navItems = [
   { label: '首页', id: 'home' },
@@ -247,6 +251,7 @@ const placeholderSections = [
 
 const heroAuroraColorStops = ['#7cff67', '#b497cf', '#5227ff'];
 const companyProfileVideoSrc = 'https://company-build-video.oss-cn-guangzhou.aliyuncs.com/%E5%85%AC%E5%8F%B8%E5%A4%A7%E6%A5%BC%E8%A7%86%E9%A2%91%202.mp4';
+const companyProfileDescription = '冠德数智科技（广州）有限公司是中国石化销售股份有限公司（以下简称“销售公司”）贯彻国家关于推动数字经济与实体经济深度融合的战略规划，落实中国石化集团公司党组大力推进数字化转型的部署要求，于2022年5月组建的全资子公司，是聚焦于数字化转型、专注于数智化技术研发和服务的数智化赋能科技、数智化专业运营公司。';
 
 function App() {
   const [activeSection, setActiveSection] = useState('home');
@@ -315,32 +320,134 @@ function App() {
 
     if (!section || !video) return undefined;
 
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let isVisible = false;
 
-    if (reduceMotion) {
-      video.pause();
-      return undefined;
-    }
+    video.defaultMuted = true;
+    video.muted = true;
+
+    const playVideo = () => {
+      if (!isVisible) return;
+
+      video.play().catch(() => {
+        // Muted inline playback can still be delayed until media data is ready.
+      });
+    };
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting && entry.intersectionRatio >= 0.35) {
-          video.play().catch(() => {
-            // Some browsers can still block programmatic playback by policy.
-          });
+        isVisible = entry.isIntersecting && entry.intersectionRatio > 0;
+
+        if (isVisible) {
+          playVideo();
         } else {
           video.pause();
         }
       },
-      { threshold: [0, 0.35, 0.75] },
+      { threshold: [0, 0.01, 0.08] },
     );
 
+    video.addEventListener('loadeddata', playVideo);
+    video.addEventListener('canplay', playVideo);
     observer.observe(section);
 
     return () => {
+      video.removeEventListener('loadeddata', playVideo);
+      video.removeEventListener('canplay', playVideo);
       observer.disconnect();
       video.pause();
     };
+  }, []);
+
+  useEffect(() => {
+    const section = companyProfileRef.current;
+
+    if (!section) return undefined;
+
+    const mm = gsap.matchMedia();
+
+    mm.add(
+      {
+        isDesktop: '(min-width: 761px)',
+        reduceMotion: '(prefers-reduced-motion: reduce)',
+      },
+      (context) => {
+        const { isDesktop, reduceMotion } = context.conditions;
+        const stage = section.querySelector('.company-profile-stage');
+        const brand = section.querySelector('.company-profile-brand');
+        const copy = section.querySelector('.company-profile-description');
+        const mask = section.querySelector('.company-profile-mask');
+
+        if (!stage || !brand || !copy || !mask) return undefined;
+
+        if (!isDesktop || reduceMotion) {
+          gsap.set(brand, {
+            autoAlpha: 1,
+            y: () => -(13 * stage.clientWidth) / 1920,
+            zIndex: 4,
+          });
+          gsap.set(copy, { autoAlpha: 1, y: 0 });
+          gsap.set(mask, { scaleY: 1497 / 525 });
+          return undefined;
+        }
+
+        const canvasScale = () => stage.clientWidth / 1920;
+
+        gsap.set(brand, {
+          autoAlpha: 1,
+          y: () => 383 * canvasScale(),
+          zIndex: 1,
+        });
+        gsap.set(copy, {
+          autoAlpha: 0,
+          y: () => 203 * canvasScale(),
+        });
+        gsap.set(mask, {
+          scaleY: 1,
+          transformOrigin: '50% 100%',
+        });
+
+        const timeline = gsap.timeline({
+          scrollTrigger: {
+            trigger: section,
+            start: 'top top',
+            end: () => `+=${Math.round(window.innerHeight * 3)}`,
+            pin: stage,
+            scrub: 0.45,
+            invalidateOnRefresh: true,
+            refreshPriority: 10,
+            onEnter: () => setActiveSection('company-profile'),
+            onEnterBack: () => setActiveSection('company-profile'),
+          },
+        });
+
+        timeline
+          .addLabel('board-two', 0)
+          .to(brand, { y: 0, duration: 2, ease: companyProfileInOutEase }, 'board-two')
+          .addLabel('board-three', 2)
+          .set(brand, { zIndex: 4 }, 'board-three')
+          .to(brand, {
+            y: () => -13 * canvasScale(),
+            duration: 1,
+            ease: companyProfileInOutEase,
+          }, 'board-three')
+          .to(mask, {
+            scaleY: 1497 / 525,
+            duration: 1,
+            ease: companyProfileInOutEase,
+          }, 'board-three')
+          .to(copy, {
+            autoAlpha: 1,
+            y: 0,
+            duration: 1,
+            ease: companyProfileInOutEase,
+          }, 'board-three');
+
+        return () => timeline.kill();
+      },
+      section,
+    );
+
+    return () => mm.revert();
   }, []);
 
   useEffect(() => {
@@ -599,6 +706,9 @@ function App() {
     const scrollToHashTarget = () => {
       const targetId = window.location.hash.replace('#', '');
       if (!targetId) return;
+      if (navItems.some((item) => item.id === targetId)) {
+        setActiveSection(targetId);
+      }
       scrollToSection(targetId, 'auto');
     };
 
@@ -753,19 +863,35 @@ function App() {
           id="company-profile"
           ref={companyProfileRef}
           className="company-profile-section"
-          aria-label="公司简介"
+          aria-labelledby="company-profile-title"
         >
-          <video
-            ref={companyProfileVideoRef}
-            className="company-profile-video"
-            src={companyProfileVideoSrc}
-            aria-hidden="true"
-            disablePictureInPicture
-            loop
-            muted
-            playsInline
-            preload="metadata"
-          />
+          <div className="company-profile-stage">
+            <video
+              ref={companyProfileVideoRef}
+              className="company-profile-video"
+              src={companyProfileVideoSrc}
+              aria-hidden="true"
+              autoPlay
+              disablePictureInPicture
+              disableRemotePlayback
+              loop
+              muted
+              playsInline
+              preload="auto"
+            />
+            <div className="company-profile-brand">
+              <h2 id="company-profile-title">冠德数智科技</h2>
+              <p>Guande Digital Intelligence Technology</p>
+            </div>
+            <img
+              className="company-profile-floor-cutout"
+              src={companyProfileFloorCutoutSrc}
+              alt=""
+              aria-hidden="true"
+            />
+            <div className="company-profile-mask" aria-hidden="true" />
+            <p className="company-profile-description">{companyProfileDescription}</p>
+          </div>
         </section>
 
         <section id="services" className="services-section" aria-labelledby="services-title">
