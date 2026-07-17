@@ -24,6 +24,8 @@ const TextType = ({
   reverseMode = false,
   ...props
 }) => {
+  const prefersReducedMotion = typeof window !== 'undefined'
+    && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const [displayedText, setDisplayedText] = useState('');
   const [currentCharIndex, setCurrentCharIndex] = useState(0);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -46,7 +48,7 @@ const TextType = ({
   };
 
   useEffect(() => {
-    if (!startOnVisible || !containerRef.current) return undefined;
+    if (prefersReducedMotion || !startOnVisible || !containerRef.current) return undefined;
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -61,10 +63,10 @@ const TextType = ({
 
     observer.observe(containerRef.current);
     return () => observer.disconnect();
-  }, [startOnVisible]);
+  }, [prefersReducedMotion, startOnVisible]);
 
   useEffect(() => {
-    if (showCursor && cursorRef.current) {
+    if (!prefersReducedMotion && showCursor && cursorRef.current) {
       gsap.set(cursorRef.current, { opacity: 1 });
       const tween = gsap.to(cursorRef.current, {
         opacity: 0,
@@ -78,10 +80,10 @@ const TextType = ({
     }
 
     return undefined;
-  }, [showCursor, cursorBlinkDuration]);
+  }, [prefersReducedMotion, showCursor, cursorBlinkDuration]);
 
   useEffect(() => {
-    if (!isVisible) return undefined;
+    if (prefersReducedMotion || !isVisible) return undefined;
 
     let timeout;
     const currentText = textArray[currentTextIndex];
@@ -145,6 +147,7 @@ const TextType = ({
     reverseMode,
     variableSpeed,
     onSentenceComplete,
+    prefersReducedMotion,
   ]);
 
   const shouldHideCursor =
@@ -154,6 +157,9 @@ const TextType = ({
       currentTextIndex === textArray.length - 1 &&
       currentCharIndex >= textArray[currentTextIndex].length &&
       !isDeleting);
+  const renderedText = prefersReducedMotion
+    ? (reverseMode ? textArray[0].split('').reverse().join('') : textArray[0])
+    : displayedText;
 
   return createElement(
     Component,
@@ -163,9 +169,9 @@ const TextType = ({
       ...props,
     },
     <span className="text-type__content" style={{ color: getCurrentTextColor() || 'inherit' }}>
-      {displayedText}
+      {renderedText}
     </span>,
-    showCursor && (
+    showCursor && !prefersReducedMotion && (
       <span
         ref={cursorRef}
         className={`text-type__cursor ${cursorClassName} ${shouldHideCursor ? 'text-type__cursor--hidden' : ''}`}

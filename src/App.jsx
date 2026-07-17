@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   Menu,
@@ -196,6 +196,8 @@ const projects = [
   },
 ];
 
+const scrollingProjects = [...projects, ...projects];
+
 const companyDevelopmentMilestones = [
   {
     date: '2022.3',
@@ -256,14 +258,12 @@ const companyProfileDescription = '冠德数智科技（广州）有限公司是
 function App() {
   const [activeSection, setActiveSection] = useState('home');
   const [menuOpen, setMenuOpen] = useState(false);
-  const [projectMarqueePaused, setProjectMarqueePaused] = useState(false);
   const [activeService, setActiveService] = useState(null);
   const floatingNavRef = useRef(null);
   const companyProfileRef = useRef(null);
   const companyProfileVideoRef = useRef(null);
   const companyDevelopmentRef = useRef(null);
 
-  const scrollingProjects = useMemo(() => [...projects, ...projects], []);
   const activeNavItem = navItems.find((item) => item.id === activeSection) ?? navItems[0];
 
   useEffect(() => {
@@ -955,14 +955,12 @@ function App() {
           </div>
 
           <div className="project-marquee" aria-label="项目卡片自动展示">
-            <div className={`project-track ${projectMarqueePaused ? 'is-paused' : ''}`}>
+            <div className="project-track">
               {scrollingProjects.map((project, index) => {
                 return (
                   <TiltedCard
                     className="project-card"
                     key={`${project.title}-${index}`}
-                    onMouseEnter={() => setProjectMarqueePaused(true)}
-                    onMouseLeave={() => setProjectMarqueePaused(false)}
                     foregroundContent={(
                       <span className="project-visual" aria-hidden="true">
                         {project.blurImage ? (
@@ -973,9 +971,6 @@ function App() {
                           />
                         ) : project.blurClassName ? (
                           <span className={`project-gaussian-blur ${project.blurClassName}`} />
-                        ) : null}
-                        {project.halo ? (
-                          <img className="project-card-halo" src={project.halo} alt="" />
                         ) : null}
                         <img
                           className={`project-card-image ${project.imageClassName}`}
