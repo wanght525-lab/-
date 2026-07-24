@@ -7,8 +7,9 @@ import {
 import gsap from 'gsap';
 import { CustomEase } from 'gsap/CustomEase';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import Aurora from './Aurora.jsx';
+import EnergyProjectModal from './EnergyProjectModal.jsx';
 import StarBorder from './StarBorder.jsx';
 import TextType from './TextType.jsx';
 import TiltedCard from './TiltedCard.jsx';
@@ -259,12 +260,52 @@ function App() {
   const [activeSection, setActiveSection] = useState('home');
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeService, setActiveService] = useState(null);
+  const [isEnergyModalOpen, setIsEnergyModalOpen] = useState(false);
+  const [energyModalScale, setEnergyModalScale] = useState(1);
   const floatingNavRef = useRef(null);
   const companyProfileRef = useRef(null);
   const companyProfileVideoRef = useRef(null);
   const companyDevelopmentRef = useRef(null);
+  const energyModalTriggerRef = useRef(null);
 
   const activeNavItem = navItems.find((item) => item.id === activeSection) ?? navItems[0];
+
+  const calculateEnergyModalScale = () => Math.min(
+    1,
+    Math.max(0.28, (window.innerWidth - 32) / 1000),
+    Math.max(0.28, (window.innerHeight - 32) / 770),
+  );
+
+  const openEnergyProjectModal = (event) => {
+    energyModalTriggerRef.current = event.currentTarget;
+    setEnergyModalScale(calculateEnergyModalScale());
+    setIsEnergyModalOpen(true);
+  };
+
+  const closeEnergyProjectModal = () => {
+    setIsEnergyModalOpen(false);
+    window.requestAnimationFrame(() => energyModalTriggerRef.current?.focus());
+  };
+
+  useEffect(() => {
+    if (!isEnergyModalOpen) return undefined;
+
+    const previousOverflow = document.body.style.overflow;
+    const handleResize = () => setEnergyModalScale(calculateEnergyModalScale());
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') closeEnergyProjectModal();
+    };
+
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('resize', handleResize);
+    document.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('resize', handleResize);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isEnergyModalOpen]);
 
   useEffect(() => {
     const sections = navItems
@@ -754,6 +795,7 @@ function App() {
         ref={floatingNavRef}
         className={`floating-nav ${menuOpen ? 'is-open' : ''}`}
         aria-label="主导航"
+        aria-hidden={isEnergyModalOpen || undefined}
       >
         <button
           className="current-section-pill"
@@ -804,7 +846,7 @@ function App() {
         </nav>
       </header>
 
-      <main>
+      <main aria-hidden={isEnergyModalOpen || undefined}>
         <section id="home" className="hero section-screen" aria-labelledby="hero-title">
           <div className="hero-aurora-backdrop" aria-hidden="true">
             <Aurora
@@ -957,10 +999,22 @@ function App() {
           <div className="project-marquee" aria-label="项目卡片自动展示">
             <div className="project-track">
               {scrollingProjects.map((project, index) => {
+                const isNewEnergyProject = project.title === '新能源项目';
+
                 return (
                   <TiltedCard
-                    className="project-card"
+                    ariaLabel={isNewEnergyProject ? '打开新能源项目详情' : undefined}
+                    className={`project-card ${isNewEnergyProject ? 'is-interactive' : ''}`.trim()}
                     key={`${project.title}-${index}`}
+                    onClick={isNewEnergyProject ? openEnergyProjectModal : undefined}
+                    onKeyDown={isNewEnergyProject ? (event) => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        openEnergyProjectModal(event);
+                      }
+                    } : undefined}
+                    role={isNewEnergyProject ? 'button' : undefined}
+                    tabIndex={isNewEnergyProject ? 0 : undefined}
                     foregroundContent={(
                       <span className="project-visual" aria-hidden="true">
                         {project.blurImage ? (
@@ -1085,6 +1139,16 @@ function App() {
           </div>
         </section>
       </main>
+
+      <AnimatePresence>
+        {isEnergyModalOpen ? (
+          <EnergyProjectModal
+            key="energy-project-modal"
+            onClose={closeEnergyProjectModal}
+            scale={energyModalScale}
+          />
+        ) : null}
+      </AnimatePresence>
     </div>
   );
 }

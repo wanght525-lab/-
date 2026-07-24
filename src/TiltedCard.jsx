@@ -9,14 +9,19 @@ const springValues = {
 };
 
 export default function TiltedCard({
+  ariaLabel,
   children,
   className = '',
   foregroundContent = null,
+  onClick,
+  onKeyDown,
   onMouseEnter,
   onMouseLeave,
   rotateAmplitude = 2.25,
+  role,
   scaleOnHover = 1.006,
   style,
+  tabIndex,
 }) {
   const cardRef = useRef(null);
   const hoveringRef = useRef(false);
@@ -92,10 +97,15 @@ export default function TiltedCard({
     <article
       ref={cardRef}
       className={`tilted-card-shell ${isHovering ? 'is-hovering' : ''}`.trim()}
+      aria-label={ariaLabel}
+      onClick={onClick}
+      onKeyDown={onKeyDown}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
       onMouseMove={handleMouseMove}
+      role={role}
       style={style}
+      tabIndex={tabIndex}
     >
       <motion.div
         className="tilted-card-stage"
