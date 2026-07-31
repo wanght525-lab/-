@@ -10,6 +10,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { AnimatePresence, motion } from 'motion/react';
 import Aurora from './Aurora.jsx';
 import EnergyProjectModal from './EnergyProjectModal.jsx';
+import OptionWheel from './OptionWheel.jsx';
 import StarBorder from './StarBorder.jsx';
 import TextType from './TextType.jsx';
 import TiltedCard from './TiltedCard.jsx';
@@ -43,7 +44,6 @@ import service04Src from './assets/services/service-04.svg';
 import service04ActiveSrc from './assets/services/service-04-active.svg';
 import service05Src from './assets/services/service-05.svg';
 import service05ActiveSrc from './assets/services/service-05-active.svg';
-
 gsap.registerPlugin(ScrollTrigger, CustomEase);
 
 const companyProfileInOutEase = CustomEase.create('company-profile-in-out', '0.5,0,0.5,1');
@@ -54,7 +54,7 @@ const navItems = [
   { label: '业务介绍', id: 'services' },
   { label: '项目介绍', id: 'projects' },
   { label: '公司发展节点', id: 'development' },
-  { label: '当前工作', id: 'current-work' },
+  { label: '工作环境', id: 'working-environment' },
   { label: '招贤纳士', id: 'careers' },
   { label: '关于我们', id: 'about-us' },
 ];
@@ -237,13 +237,70 @@ const companyDevelopmentMilestones = [
   },
 ];
 
-const placeholderSections = [
+const workingEnvironments = [
   {
-    id: 'current-work',
-    eyebrow: 'Current Work',
-    title: '当前工作',
-    description: '这里预留公司当前重点工作、项目推进和阶段成果，后续可扩展为专题展示页面。',
+    id: 'exterior',
+    label: '外景（Exterior）',
+    description: '建筑外景作为空间第一视觉印象，展现整体形象与气质。外立面结合现代设计语言，线条简洁大气，景观绿植有序排布，步行通道宽敞通透，预留充足停车与访客等候区域。合理规划人车动线，实现人流车流分流，保障通行安全。夜间配套景观照明，提升氛围感与辨识度。外景兼顾展示性与实用性，承接访客第一观感，打造整洁大气、兼具美学与功能性的外部界面，传递专业稳健的品牌形象。',
   },
+  {
+    id: 'stage',
+    label: '前台（Stage）',
+    description: '前台是空间接待核心，承担访客引导、形象展示功能。整体布局开阔通透，接待台面尺度适宜，背景墙融合品牌标识，塑造直观视觉焦点。配套访客等候座椅、自助饮水、信息展示设施，动线简洁，访客抵达后可快速完成登记接待。区域降噪处理，营造安静有序氛围。兼顾礼仪接待与门禁管理需求，实现访客分流、信息登记、咨询引导一体化，以精致规整的环境，建立访客对场所的初次良好认知。',
+  },
+  {
+    id: 'working-area',
+    label: '工作区（Working area）',
+    description: '开放式工作区为员工主要办公场景，侧重高效协作与舒适体验。模块化工位规整排布，预留充足通行间距，保障采光通风。配备办公插座、收纳柜体、文件置物空间，满足日常办公所需。区域划分协作交流点位与安静办公地带，平衡沟通需求与专注办公。灯光采用柔和护眼照明，降噪设计降低相互干扰。灵活适配团队日常办公、短时讨论，打造开放包容、秩序井然，兼顾专注工作与轻量交流的办公场景。',
+  },
+  {
+    id: 'conference-room',
+    label: '会议室（Conference room）',
+    description: '会议室满足研讨、方案评审、商务洽谈、线上会议多元需求。设置多种规格，适配小型研讨至多人会议场景。室内配备高清显示屏、视频会议设备、音响与书写白板，布线隐蔽整洁。桌椅布局灵活可调，隔音墙体保障空间私密性，避免声音相互干扰。采光与温控系统完善，营造舒适洽谈环境。规范的会议空间支撑内部工作沟通与外部商务会晤，保障交流高效开展，助力观点研讨、方案落地与商务对接。',
+  },
+  {
+    id: 'atrium',
+    label: '中庭（Atrium）',
+    description: '中庭作为建筑内部核心共享空间，起到空间枢纽、缓冲过渡作用。通高设计引入自然采光，搭配景观造景，打破封闭办公环境的压抑感。连通各个功能区域，承担人流集散、短时休憩功能。可作为临时小型分享、社群活动场地。开阔的尺度舒缓办公疲劳，形成视觉景观核心。衔接前台、工作区与公共区域，优化空间动线，打造松弛通透的室内绿洲，提升整体空间层次感与体验质感。',
+  },
+  {
+    id: 'gym',
+    label: '健身房（Gym）',
+    description: '健身房为员工配套休闲运动空间，倡导健康工作生活方式。场地划分有氧、力量训练区域，合理摆放跑步机、力量器械等设备，器械间距充足，保障运动安全。配备更衣、储物配套设施，通风与新风系统持续运作，维持空气清新。地面采用专业防滑减震材质，降低运动损伤风险。合理规划开放时段，方便员工工作间隙锻炼。丰富员工休闲选择，舒缓工作压力，增强场所归属感，构建健康多元的配套生态。',
+  },
+];
+
+const workingEnvironmentLabels = workingEnvironments.map(({ label }) => label);
+const workingEnvironmentTransitions = [
+  {
+    id: 'stage',
+    forwardSrc: 'https://company-build-video.oss-cn-guangzhou.aliyuncs.com/%E8%BF%87%E6%B8%A1%E5%89%8D%E5%8F%B0.mp4',
+    reverseSrc: 'https://company-build-video.oss-cn-guangzhou.aliyuncs.com/%EF%BC%88%E5%80%92%E6%94%BE%EF%BC%89%E8%BF%87%E6%B8%A1%E5%89%8D%E5%8F%B0.mp4',
+  },
+  {
+    id: 'working-area',
+    forwardSrc: 'https://company-build-video.oss-cn-guangzhou.aliyuncs.com/%E8%BF%87%E6%B8%A1%E5%B7%A5%E4%BD%9C%E5%AE%A4.mp4',
+    reverseSrc: 'https://company-build-video.oss-cn-guangzhou.aliyuncs.com/%EF%BC%88%E5%80%92%E6%94%BE%EF%BC%89%E8%BF%87%E6%B8%A1%E5%B7%A5%E4%BD%9C%E5%8C%BA.mp4',
+  },
+  {
+    id: 'conference-room',
+    forwardSrc: 'https://company-build-video.oss-cn-guangzhou.aliyuncs.com/%E8%BF%87%E6%B8%A1%E4%BC%9A%E8%AE%AE%E5%AE%A4.mp4',
+    reverseSrc: 'https://company-build-video.oss-cn-guangzhou.aliyuncs.com/%EF%BC%88%E5%80%92%E6%94%BE%EF%BC%89%E8%BF%87%E6%B8%A1%E4%BC%9A%E8%AE%AE%E5%AE%A4.mp4',
+  },
+  {
+    id: 'atrium',
+    forwardSrc: 'https://company-build-video.oss-cn-guangzhou.aliyuncs.com/%E8%BF%87%E6%B8%A1%E4%B8%AD%E5%BA%AD.mp4',
+    reverseSrc: 'https://company-build-video.oss-cn-guangzhou.aliyuncs.com/%EF%BC%88%E5%80%92%E6%94%BE%EF%BC%89%E8%BF%87%E6%B8%A1%E4%B8%AD%E5%BA%AD.mp4',
+  },
+  {
+    id: 'gym',
+    forwardSrc: 'https://company-build-video.oss-cn-guangzhou.aliyuncs.com/%E8%BF%87%E6%B8%A1%E5%81%A5%E8%BA%AB%E6%88%BF.mp4',
+    reverseSrc: 'https://company-build-video.oss-cn-guangzhou.aliyuncs.com/%EF%BC%88%E5%80%92%E6%94%BE%EF%BC%89%E8%BF%87%E6%B8%A1%E5%81%A5%E8%BA%AB%E6%88%BF.mp4',
+  },
+];
+const initialEnvironmentVideoKey = `${workingEnvironmentTransitions[0].id}-forward`;
+
+const placeholderSections = [
   {
     id: 'careers',
     eyebrow: 'Careers',
@@ -256,24 +313,81 @@ const heroAuroraColorStops = ['#7cff67', '#b497cf', '#5227ff'];
 const companyProfileVideoSrc = 'https://company-build-video.oss-cn-guangzhou.aliyuncs.com/%E5%85%AC%E5%8F%B8%E5%A4%A7%E6%A5%BC%E8%A7%86%E9%A2%91%202.mp4';
 const companyProfileDescription = '冠德数智科技（广州）有限公司是中国石化销售股份有限公司（以下简称“销售公司”）贯彻国家关于推动数字经济与实体经济深度融合的战略规划，落实中国石化集团公司党组大力推进数字化转型的部署要求，于2022年5月组建的全资子公司，是聚焦于数字化转型、专注于数智化技术研发和服务的数智化赋能科技、数智化专业运营公司。';
 
+const resetVideoElement = (video) => {
+  if (!video) return;
+
+  video.pause();
+  if (video.readyState > 0) {
+    video.currentTime = 0;
+  }
+};
+
 function App() {
   const [activeSection, setActiveSection] = useState('home');
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeService, setActiveService] = useState(null);
   const [isEnergyModalOpen, setIsEnergyModalOpen] = useState(false);
   const [energyModalScale, setEnergyModalScale] = useState(1);
+  const [activeEnvironmentIndex, setActiveEnvironmentIndex] = useState(0);
+  const [activeEnvironmentVideo, setActiveEnvironmentVideo] = useState(initialEnvironmentVideoKey);
+  const [environmentVideosEnabled, setEnvironmentVideosEnabled] = useState(false);
+  const [isEnvironmentTransitioning, setIsEnvironmentTransitioning] = useState(false);
   const floatingNavRef = useRef(null);
   const companyProfileRef = useRef(null);
   const companyProfileVideoRef = useRef(null);
   const companyDevelopmentRef = useRef(null);
+  const workingEnvironmentRef = useRef(null);
+  const environmentVideoRefs = useRef({});
   const energyModalTriggerRef = useRef(null);
 
   const activeNavItem = navItems.find((item) => item.id === activeSection) ?? navItems[0];
+  const activeEnvironment = workingEnvironments[activeEnvironmentIndex];
 
   const calculateEnergyModalScale = () => Math.min(
     1,
     Math.max(0.28, (window.innerWidth - 32) / 1000),
     Math.max(0.28, (window.innerHeight - 32) / 770),
+  );
+
+  const handleEnvironmentChange = (index) => {
+    if (
+      isEnvironmentTransitioning
+      || index === activeEnvironmentIndex
+      || Math.abs(index - activeEnvironmentIndex) !== 1
+    ) {
+      return;
+    }
+
+    const isForward = index > activeEnvironmentIndex;
+    const transitionIndex = isForward ? activeEnvironmentIndex : index;
+    const transition = workingEnvironmentTransitions[transitionIndex];
+    const direction = isForward ? 'forward' : 'reverse';
+    const nextVideoKey = `${transition.id}-${direction}`;
+    const nextVideo = environmentVideoRefs.current[nextVideoKey];
+    const previousVideo = environmentVideoRefs.current[activeEnvironmentVideo];
+
+    if (!nextVideo) return;
+
+    previousVideo?.pause();
+    nextVideo.pause();
+    nextVideo.defaultMuted = true;
+    nextVideo.muted = true;
+    if (nextVideo.readyState > 0) {
+      nextVideo.currentTime = 0;
+    }
+
+    setActiveEnvironmentVideo(nextVideoKey);
+    setActiveEnvironmentIndex(index);
+    setIsEnvironmentTransitioning(true);
+
+    nextVideo.play().catch(() => {
+      setIsEnvironmentTransitioning(false);
+    });
+  };
+
+  const isEnvironmentItemDisabled = (index, selectedIndex) => (
+    isEnvironmentTransitioning
+    || Math.abs(index - selectedIndex) > 1
   );
 
   const openEnergyProjectModal = (event) => {
@@ -611,6 +725,35 @@ function App() {
   }, []);
 
   useEffect(() => {
+    const section = workingEnvironmentRef.current;
+    if (!section) return undefined;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        setEnvironmentVideosEnabled(true);
+        observer.disconnect();
+      },
+      { rootMargin: '80% 0px' },
+    );
+
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (activeSection === 'working-environment') {
+      Object.values(environmentVideoRefs.current).forEach(resetVideoElement);
+      setActiveEnvironmentVideo(initialEnvironmentVideoKey);
+      setActiveEnvironmentIndex(0);
+      setIsEnvironmentTransitioning(false);
+    } else {
+      Object.values(environmentVideoRefs.current).forEach((video) => video.pause());
+      setIsEnvironmentTransitioning(false);
+    }
+  }, [activeSection]);
+
+  useEffect(() => {
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     if (reduceMotion) {
@@ -619,7 +762,7 @@ function App() {
 
     const ctx = gsap.context(() => {
       const revealBlocks = gsap.utils.toArray(
-        '.services-section .services-heading, .projects-section .section-heading, .placeholder-section .placeholder-panel, .contact-section .contact-panel',
+        '.services-section .services-heading, .projects-section .section-heading, .working-environment-section .working-environment-heading, .placeholder-section .placeholder-panel, .contact-section .contact-panel',
       );
 
       revealBlocks.forEach((block, index) => {
@@ -1107,6 +1250,113 @@ function App() {
                 </li>
               ))}
             </ol>
+          </div>
+        </section>
+
+        <section
+          id="working-environment"
+          ref={workingEnvironmentRef}
+          className="working-environment-section"
+          aria-labelledby="working-environment-title"
+        >
+          <div className="container working-environment-heading">
+            <p className="eyebrow">WORKING ENVIRONMENT</p>
+            <h2 id="working-environment-title">工作环境</h2>
+            <p>我们坐落在广州琶洲 CBD 区域，提供高级舒适的工作环境，创造更优质的价值</p>
+          </div>
+
+          <div className="working-environment-stage">
+            <div
+              className="working-environment-gallery"
+              aria-busy={isEnvironmentTransitioning}
+            >
+              {workingEnvironmentTransitions.flatMap((transition, transitionIndex) => (
+                ['forward', 'reverse'].map((direction) => {
+                  const videoKey = `${transition.id}-${direction}`;
+                  const isAdjacentTransition = (
+                    transitionIndex === activeEnvironmentIndex
+                    || transitionIndex === activeEnvironmentIndex - 1
+                  );
+
+                  return (
+                    <video
+                      key={videoKey}
+                      ref={(element) => {
+                        if (element) {
+                          environmentVideoRefs.current[videoKey] = element;
+                        } else {
+                          delete environmentVideoRefs.current[videoKey];
+                        }
+                      }}
+                      className={`working-environment-video${activeEnvironmentVideo === videoKey ? ' is-active' : ''}`}
+                      src={environmentVideosEnabled ? transition[`${direction}Src`] : undefined}
+                      aria-hidden="true"
+                      data-direction={direction}
+                      data-transition={transition.id}
+                      disablePictureInPicture
+                      disableRemotePlayback
+                      muted
+                      playsInline
+                      preload={environmentVideosEnabled && isAdjacentTransition ? 'auto' : 'metadata'}
+                      onLoadedData={(event) => {
+                        event.currentTarget.defaultMuted = true;
+                        event.currentTarget.muted = true;
+                      }}
+                      onEnded={() => setIsEnvironmentTransitioning(false)}
+                      onError={() => setIsEnvironmentTransitioning(false)}
+                    />
+                  );
+                })
+              ))}
+            </div>
+
+            <div className="working-environment-wheel-shell">
+              <OptionWheel
+                items={workingEnvironmentLabels}
+                defaultSelected={0}
+                selectedIndex={activeEnvironmentIndex}
+                isItemDisabled={isEnvironmentItemDisabled}
+                textColor="rgba(255, 255, 255, 0.46)"
+                activeColor="#ffffff"
+                side="left"
+                fontSize={7 / 3}
+                spacing={1.5}
+                curve={1}
+                tilt={7}
+                blur={2}
+                fade={0.22}
+                minOpacity={0.08}
+                smoothing={300}
+                inset={20}
+                loop={false}
+                className="working-environment-wheel"
+                ariaLabel="切换工作环境视频"
+                onChange={handleEnvironmentChange}
+              />
+            </div>
+
+            <div className="working-environment-description" aria-live="polite">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.p
+                  key={activeEnvironment.id}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{
+                    opacity: 0,
+                    transition: { duration: 0.22, ease: 'easeIn' },
+                  }}
+                  transition={{ duration: 0.36, ease: 'easeOut' }}
+                >
+                  {activeEnvironment.description}
+                </motion.p>
+              </AnimatePresence>
+            </div>
+
+            <p className="sr-only" aria-live="polite">
+              {isEnvironmentTransitioning
+                ? `正在切换至：${activeEnvironment.label}`
+                : `当前展示：${activeEnvironment.label}`}
+            </p>
           </div>
         </section>
 

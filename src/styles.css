@@ -2155,6 +2155,139 @@ img {
   max-width: 760px;
 }
 
+.working-environment-section {
+  position: relative;
+  min-height: 960px;
+  overflow: hidden;
+  background: #06090c;
+  scroll-margin-top: 0;
+}
+
+.working-environment-heading {
+  position: relative;
+  z-index: 4;
+  padding-top: 70px;
+  pointer-events: none;
+}
+
+.working-environment-heading .eyebrow {
+  margin: 0;
+  color: #ff61da;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 46px;
+  text-transform: none;
+}
+
+.working-environment-heading h2 {
+  margin: 12px 0 0;
+  color: #ffffff;
+  font-size: 56px;
+  font-weight: 700;
+  letter-spacing: 2.8px;
+  line-height: 1;
+}
+
+.working-environment-heading > p:not(.eyebrow) {
+  max-width: 1054px;
+  margin: 22px 0 0;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 40px;
+}
+
+.working-environment-heading > * {
+  will-change: transform, opacity, filter, clip-path;
+}
+
+.working-environment-stage {
+  position: absolute;
+  top: 230px;
+  right: 0;
+  bottom: 1px;
+  left: 0;
+}
+
+.working-environment-gallery {
+  position: absolute;
+  inset: 0 0 auto auto;
+  width: calc(100vw * 35 / 48);
+  aspect-ratio: 7 / 3;
+  overflow: hidden;
+  background: #10151a;
+  isolation: isolate;
+}
+
+.working-environment-gallery::after {
+  position: absolute;
+  z-index: 3;
+  inset: 0 auto 0 0;
+  width: 1px;
+  background: #06090c;
+  content: "";
+  pointer-events: none;
+}
+
+.working-environment-video {
+  position: absolute;
+  z-index: 0;
+  inset: -1px;
+  display: block;
+  width: calc(100% + 2px);
+  height: calc(100% + 2px);
+  max-width: none;
+  border: 0;
+  outline: 0;
+  object-fit: cover;
+  object-position: center;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.working-environment-video.is-active {
+  z-index: 1;
+  visibility: visible;
+  opacity: 1;
+}
+
+.working-environment-wheel-shell {
+  position: absolute;
+  z-index: 2;
+  inset: 0 auto 0 0;
+  width: min(900px, 66%);
+  transform: translateY(-22%);
+}
+
+.working-environment-wheel {
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.62);
+}
+
+.working-environment-wheel .option-wheel__item {
+  letter-spacing: 0.02em;
+}
+
+.working-environment-description {
+  position: absolute;
+  z-index: 3;
+  top: 140px;
+  left: clamp(360px, 20.5vw, 420px);
+  width: min(500px, calc(100vw - 440px));
+  pointer-events: none;
+}
+
+.working-environment-description p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.84);
+  font-size: 20px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  line-height: 1.7;
+  text-align: justify;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.72);
+}
+
 .contact-section {
   padding-bottom: clamp(70px, 8vw, 120px);
   background:
@@ -2636,6 +2769,71 @@ img {
     margin-top: 12px;
     font-size: 16px;
     line-height: 1.75;
+  }
+
+  .working-environment-section {
+    min-height: 0;
+    padding-bottom: 56px;
+  }
+
+  .working-environment-heading {
+    padding-top: 86px;
+  }
+
+  .working-environment-heading .eyebrow {
+    font-size: 16px;
+    line-height: 1.45;
+  }
+
+  .working-environment-heading h2 {
+    margin-top: 8px;
+    font-size: clamp(30px, 8.6vw, 40px);
+    letter-spacing: 0.05em;
+  }
+
+  .working-environment-heading > p:not(.eyebrow) {
+    margin-top: 14px;
+    font-size: 16px;
+    line-height: 1.8;
+  }
+
+  .working-environment-stage {
+    position: relative;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    left: auto;
+    width: 100%;
+    height: auto;
+    min-height: 480px;
+    margin-top: 28px;
+    padding-top: 504px;
+  }
+
+  .working-environment-gallery {
+    inset: 0 0 auto;
+    width: auto;
+    height: 480px;
+    aspect-ratio: auto;
+  }
+
+  .working-environment-wheel-shell {
+    inset: 0 auto auto 0;
+    width: 100%;
+    height: 480px;
+    transform: none;
+  }
+
+  .working-environment-wheel {
+    --ow-font-size: 1.15rem !important;
+  }
+
+  .working-environment-description {
+    position: relative;
+    top: auto;
+    left: auto;
+    width: auto;
+    margin: 0 20px;
   }
 
   .company-development-curve,
