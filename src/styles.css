@@ -87,22 +87,14 @@
 html {
   min-width: 320px;
   background: var(--color-bg);
+  scrollbar-gutter: stable;
 }
 
 body {
   min-width: 320px;
   margin: 0;
   color: var(--color-text);
-  background:
-    linear-gradient(180deg, rgba(5, 7, 10, 0.88), rgba(5, 7, 10, 1) 42%),
-    repeating-linear-gradient(
-      90deg,
-      rgba(255, 255, 255, 0.025) 0,
-      rgba(255, 255, 255, 0.025) 1px,
-      transparent 1px,
-      transparent 96px
-    ),
-    var(--color-bg);
+  background: var(--color-bg);
 }
 
 body::selection {
@@ -137,10 +129,7 @@ img {
 .site-shell {
   min-height: 100dvh;
   overflow-x: clip;
-  background:
-    linear-gradient(135deg, rgba(92, 200, 255, 0.08), transparent 24%),
-    linear-gradient(315deg, rgba(213, 32, 47, 0.08), transparent 28%),
-    var(--color-bg);
+  background: var(--color-bg);
 }
 
 .container {
@@ -622,7 +611,7 @@ img {
   min-height: 1px;
   width: 100%;
   padding: 0;
-  background: #020304;
+  background: var(--color-bg);
   scroll-margin-top: 0;
 }
 
@@ -631,7 +620,7 @@ img {
   width: 100%;
   aspect-ratio: 1920 / 823;
   overflow: hidden;
-  background: #020304;
+  background: var(--color-bg);
   isolation: isolate;
 }
 
@@ -641,7 +630,7 @@ img {
   z-index: 0;
   width: 100%;
   height: 100%;
-  background: #020304;
+  background: var(--color-bg);
   object-fit: contain;
   pointer-events: none;
 }
@@ -746,7 +735,7 @@ img {
 .services-section {
   overflow: hidden;
   padding: clamp(70px, 5.5vw, 106px) 0 clamp(82px, 7.9vw, 152px);
-  background: #06090c;
+  background: var(--color-bg);
   scroll-margin-top: 0;
 }
 
@@ -988,7 +977,7 @@ img {
   overflow-y: visible;
   min-height: 900px;
   padding: clamp(108px, 7.6vw, 126px) 0 18px;
-  background: #06090c;
+  background: var(--color-bg);
   scroll-margin-top: 0;
 }
 
@@ -1922,7 +1911,7 @@ img {
   min-height: 900px;
   align-items: flex-start;
   overflow: hidden;
-  background: #06090c;
+  background: var(--color-bg);
   scroll-margin-top: 0;
   isolation: isolate;
 }
@@ -2144,7 +2133,7 @@ img {
 }
 
 .placeholder-section {
-  background: linear-gradient(180deg, rgba(10, 16, 24, 1), rgba(5, 7, 10, 1));
+  background: var(--color-bg);
 }
 
 .placeholder-panel {
@@ -2155,12 +2144,466 @@ img {
   max-width: 760px;
 }
 
-.working-environment-section {
+.careers-section {
   position: relative;
-  min-height: 960px;
   overflow: hidden;
   background: #06090c;
   scroll-margin-top: 0;
+}
+
+.careers-stage {
+  position: relative;
+  width: min(100vw, 1920px);
+  height: min(71.1458vw, 1366px);
+  margin: 0 auto;
+}
+
+.careers-heading {
+  position: absolute;
+  z-index: 5;
+  top: 5.1245%;
+  left: 12.5%;
+}
+
+.careers-heading .eyebrow {
+  margin: 0;
+  color: #ff61da;
+  font-size: clamp(18px, 1.4583vw, 28px);
+  font-weight: 500;
+  line-height: 1.6429;
+}
+
+.careers-heading h2 {
+  margin: 0.625vw 0 0;
+  color: #ffffff;
+  font-size: clamp(38px, 2.9167vw, 56px);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 1.1786;
+}
+
+.careers-heading > p:not(.eyebrow) {
+  margin: 0.625vw 0 0;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: clamp(16px, 1.25vw, 24px);
+  font-weight: 500;
+  line-height: 1.6667;
+}
+
+.career-cards {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+}
+
+.career-card {
+  position: absolute;
+  width: 20.8333%;
+  height: 13.7628%;
+  overflow: hidden;
+  border-radius: clamp(16px, 1.25vw, 24px);
+  color: #ffffff;
+  background: #202020;
+  box-shadow: 0 18px 56px rgba(0, 0, 0, 0.2);
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 260ms ease;
+}
+
+.career-card.is-interactive {
+  padding: 0;
+  border: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.career-card-shared-shell {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  background: #202020;
+}
+
+.career-card--product {
+  z-index: 7;
+  top: 22.5476%;
+  left: 40.9896%;
+}
+
+.career-card--project {
+  z-index: 4;
+  top: 30.4539%;
+  left: 18.4896%;
+}
+
+.career-card--ui {
+  z-index: 1;
+  top: 28.0381%;
+  left: 63.4896%;
+}
+
+.career-card--operations {
+  z-index: 5;
+  top: 46.5593%;
+  left: 12.5%;
+}
+
+.career-card--testing {
+  z-index: 2;
+  top: 44.1435%;
+  left: 67.6563%;
+}
+
+.career-card--structure {
+  z-index: 6;
+  top: 62.6647%;
+  left: 20.4688%;
+}
+
+.career-card--research {
+  z-index: 3;
+  top: 60.2489%;
+  left: 61.8229%;
+}
+
+.career-card-background {
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  left: -11%;
+  width: 111%;
+  height: auto;
+  max-width: none;
+  pointer-events: none;
+  transition: transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.career-card-content {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+}
+
+.career-card h3,
+.career-card p {
+  position: absolute;
+  left: 6%;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.career-card h3 {
+  top: 13.8298%;
+  font-size: clamp(16px, 1.25vw, 24px);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: normal;
+}
+
+.career-card p {
+  top: 32.9787%;
+  font-size: clamp(10px, 0.7292vw, 14px);
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  line-height: normal;
+}
+
+.career-card-cta {
+  position: absolute;
+  top: 73.9362%;
+  left: 6%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(5px, 0.4167vw, 8px) clamp(10px, 0.7292vw, 14px);
+  border-radius: clamp(6px, 0.4167vw, 8px);
+  background: rgba(255, 255, 255, 0.36);
+  font-size: clamp(10px, 0.7292vw, 14px);
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  line-height: normal;
+  backdrop-filter: blur(8px);
+}
+
+.career-card--ui h3 {
+  top: 11.7021%;
+}
+
+.career-card--ui {
+  border-radius: 24px;
+}
+
+.career-card--ui .career-card-background {
+  transition: none;
+}
+
+.career-card--ui p {
+  top: 30.8511%;
+}
+
+.career-card--ui .career-card-cta {
+  top: 71.8085%;
+}
+
+.career-card:hover {
+  z-index: 20;
+  box-shadow: 0 24px 68px rgba(0, 0, 0, 0.32);
+  transform: scale(1.1);
+}
+
+.career-card--ui.is-modal-placeholder {
+  visibility: hidden;
+  transform: none !important;
+  pointer-events: none;
+}
+
+.career-card--ui.is-modal-returning {
+  background: transparent;
+  box-shadow: none;
+  transform: none !important;
+  pointer-events: none;
+}
+
+.careers-character {
+  position: absolute;
+  z-index: 3;
+  top: 38.1406%;
+  left: 38.5417%;
+  width: 22.8646%;
+  height: auto;
+  max-width: none;
+  pointer-events: none;
+  user-select: none;
+}
+
+.careers-fade {
+  position: absolute;
+  z-index: 4;
+  top: 69.18%;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: linear-gradient(180deg, rgba(6, 9, 12, 0), #06090c);
+  pointer-events: none;
+}
+
+.ui-designer-modal-overlay {
+  position: fixed;
+  z-index: 220;
+  inset: 0;
+  display: grid;
+  overflow: hidden;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(14.55px);
+  -webkit-backdrop-filter: blur(14.55px);
+}
+
+.ui-designer-modal-sizer {
+  position: relative;
+  flex: 0 0 auto;
+  overflow: hidden;
+  background: #202020;
+}
+
+.ui-designer-modal {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 640px;
+  height: 800px;
+  overflow: hidden;
+  border-radius: 26px;
+  color: #ffffff;
+  background: #202020;
+  transform-origin: top left;
+}
+
+.ui-designer-modal:focus {
+  outline: none;
+}
+
+.ui-designer-modal-detail-content {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ui-designer-modal-header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 640px;
+  height: 200px;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.ui-designer-modal-header-image {
+  position: absolute;
+  top: -100px;
+  left: -71px;
+  width: 711px;
+  height: 400px;
+  max-width: none;
+  pointer-events: none;
+}
+
+.ui-designer-modal-header h2,
+.ui-designer-modal-header p {
+  position: absolute;
+  left: 40px;
+  margin: 0;
+  color: #ffffff;
+}
+
+.ui-designer-modal-header h2 {
+  top: 40px;
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+  line-height: normal;
+}
+
+.ui-designer-modal-header > p {
+  top: 94px;
+  width: 263px;
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0.7px;
+  line-height: normal;
+}
+
+.ui-designer-modal-tags {
+  position: absolute;
+  top: 129px;
+  left: 40px;
+  display: flex;
+  width: 263px;
+  align-items: center;
+  gap: 16px;
+}
+
+.ui-designer-modal-tags span {
+  flex: 0 0 auto;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.4);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.7px;
+  line-height: normal;
+}
+
+.ui-designer-modal-close {
+  position: absolute;
+  top: 24px;
+  left: 578px;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.ui-designer-modal-close img {
+  width: 38px;
+  height: 38px;
+  max-width: none;
+}
+
+.ui-designer-detail-section {
+  position: absolute;
+  left: 40px;
+  display: flex;
+  width: 560px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 15px;
+}
+
+.ui-designer-detail-skills {
+  top: 240px;
+  height: 174px;
+}
+
+.ui-designer-detail-requirements {
+  top: 462px;
+  height: 202px;
+}
+
+.ui-designer-detail-section h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0.8px;
+  line-height: normal;
+}
+
+.ui-designer-detail-section h3 span {
+  width: 6px;
+  height: 14px;
+  flex: 0 0 auto;
+  background: #ff61da;
+}
+
+.ui-designer-detail-section > div {
+  width: 100%;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0.7px;
+  line-height: 0;
+}
+
+.ui-designer-detail-section p {
+  margin: 0;
+  line-height: 28px;
+}
+
+.ui-designer-divider {
+  position: absolute;
+  top: 438px;
+  left: 40px;
+  width: 560px;
+  height: 1px;
+}
+
+.ui-designer-divider svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.working-environment-section {
+  position: relative;
+  width: 100vw;
+  min-height: 960px;
+  overflow: hidden;
+  background: var(--color-bg);
+  isolation: isolate;
+  scroll-margin-top: 0;
+}
+
+.working-environment-decoration {
+  position: absolute;
+  z-index: 0;
+  right: 0;
+  bottom: 10px;
+  left: 0;
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: none;
+  pointer-events: none;
+  user-select: none;
 }
 
 .working-environment-heading {
@@ -2203,7 +2646,7 @@ img {
 
 .working-environment-stage {
   position: absolute;
-  top: 230px;
+  top: 294px;
   right: 0;
   bottom: 1px;
   left: 0;
@@ -2211,10 +2654,12 @@ img {
 
 .working-environment-gallery {
   position: absolute;
-  inset: 0 0 auto auto;
-  width: calc(100vw * 35 / 48);
+  top: 0;
+  right: max(12.5vw, calc((100vw - var(--container)) / 2));
+  width: min(1100px, 57.2916667vw);
   aspect-ratio: 7 / 3;
   overflow: hidden;
+  border-radius: 40px;
   background: #10151a;
   isolation: isolate;
 }
@@ -2224,7 +2669,7 @@ img {
   z-index: 3;
   inset: 0 auto 0 0;
   width: 1px;
-  background: #06090c;
+  background: var(--color-bg);
   content: "";
   pointer-events: none;
 }
@@ -2238,6 +2683,7 @@ img {
   height: calc(100% + 2px);
   max-width: none;
   border: 0;
+  border-radius: 40px;
   outline: 0;
   object-fit: cover;
   object-position: center;
@@ -2257,7 +2703,7 @@ img {
   z-index: 2;
   inset: 0 auto 0 0;
   width: min(900px, 66%);
-  transform: translateY(-22%);
+  transform: translateY(-40%);
 }
 
 .working-environment-wheel {
@@ -2271,16 +2717,16 @@ img {
 .working-environment-description {
   position: absolute;
   z-index: 3;
-  top: 140px;
-  left: clamp(360px, 20.5vw, 420px);
-  width: min(500px, calc(100vw - 440px));
+  top: 65px;
+  left: max(12.5vw, calc((100vw - var(--container)) / 2));
+  width: min(395px, 20.5729167vw);
   pointer-events: none;
 }
 
 .working-environment-description p {
   margin: 0;
   color: rgba(255, 255, 255, 0.84);
-  font-size: 20px;
+  font-size: 13pt;
   font-weight: 400;
   letter-spacing: 0.02em;
   line-height: 1.7;
@@ -2290,9 +2736,7 @@ img {
 
 .contact-section {
   padding-bottom: clamp(70px, 8vw, 120px);
-  background:
-    linear-gradient(180deg, rgba(5, 7, 10, 1), rgba(12, 8, 10, 1)),
-    var(--color-bg);
+  background: var(--color-bg);
 }
 
 .contact-panel {
@@ -2326,6 +2770,84 @@ img {
 }
 
 @media (max-width: 1024px) {
+  .ui-designer-modal-overlay {
+    padding: 16px;
+  }
+
+  .careers-stage {
+    width: min(calc(100% - 40px), 820px);
+    height: auto;
+    padding: 92px 0 104px;
+  }
+
+  .careers-heading {
+    position: relative;
+    top: auto;
+    left: auto;
+  }
+
+  .careers-heading .eyebrow {
+    font-size: 18px;
+    line-height: 1.5;
+  }
+
+  .careers-heading h2 {
+    margin-top: 10px;
+    font-size: 44px;
+  }
+
+  .careers-heading > p:not(.eyebrow) {
+    margin-top: 14px;
+    font-size: 18px;
+    line-height: 1.7;
+  }
+
+  .career-cards {
+    position: relative;
+    inset: auto;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin-top: 46px;
+  }
+
+  .career-card,
+  .career-card--product,
+  .career-card--project,
+  .career-card--ui,
+  .career-card--operations,
+  .career-card--testing,
+  .career-card--structure,
+  .career-card--research {
+    position: relative;
+    top: auto;
+    left: auto;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 400 / 188;
+  }
+
+  .career-card h3 {
+    font-size: 20px;
+  }
+
+  .career-card p,
+  .career-card-cta {
+    font-size: 12px;
+  }
+
+  .career-card-cta {
+    padding: 7px 12px;
+  }
+
+  .careers-character {
+    display: none;
+  }
+
+  .careers-fade {
+    display: none;
+  }
+
   .projects-section {
     --project-card-width: 336px;
     --project-card-height: 502px;
@@ -2361,6 +2883,25 @@ img {
 @media (max-width: 760px) {
   :root {
     --gutter: 20px;
+  }
+
+  .careers-stage {
+    width: min(calc(100% - 40px), 440px);
+    padding: 86px 0 96px;
+  }
+
+  .careers-heading h2 {
+    font-size: clamp(34px, 10vw, 42px);
+  }
+
+  .careers-heading > p:not(.eyebrow) {
+    max-width: 20em;
+    font-size: 16px;
+  }
+
+  .career-cards {
+    grid-template-columns: 1fr;
+    margin-top: 36px;
   }
 
   .floating-nav {
@@ -2773,7 +3314,7 @@ img {
 
   .working-environment-section {
     min-height: 0;
-    padding-bottom: 56px;
+    padding-bottom: 120px;
   }
 
   .working-environment-heading {

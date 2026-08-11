@@ -7,13 +7,14 @@ import {
 import gsap from 'gsap';
 import { CustomEase } from 'gsap/CustomEase';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import Aurora from './Aurora.jsx';
 import EnergyProjectModal from './EnergyProjectModal.jsx';
 import OptionWheel from './OptionWheel.jsx';
 import StarBorder from './StarBorder.jsx';
 import TextType from './TextType.jsx';
 import TiltedCard from './TiltedCard.jsx';
+import UiDesignerModal from './UiDesignerModal.jsx';
 import companyProfileFloorCutoutSrc from './assets/company-profile/floor-cutout.png';
 import companyDevelopmentCurveSrc from './assets/company-development/curve.svg';
 import companyDevelopmentImageSrc from './assets/company-development/image-layer.png';
@@ -23,6 +24,13 @@ import companyDevelopmentMarker3Src from './assets/company-development/marker-3.
 import companyDevelopmentMarker4Src from './assets/company-development/marker-4.svg';
 import companyDevelopmentMarker5Src from './assets/company-development/marker-5.svg';
 import companyDevelopmentTimelineSrc from './assets/company-development/timeline.svg';
+import workingEnvironmentDecorationSrc from './assets/working-environment/working-environment-decoration.svg';
+import careerCardBlueSrc from './assets/careers/card-blue.png';
+import careerCardGreenSrc from './assets/careers/card-green.png';
+import careerCardOrangeSrc from './assets/careers/card-orange.png';
+import careerCardPinkSrc from './assets/careers/card-pink.png';
+import careerCardPurpleSrc from './assets/careers/card-purple.png';
+import careerCharacterSrc from './assets/careers/character.png';
 import projectArrowSrc from './assets/projects/project-arrow.svg';
 import projectAutoServiceSrc from './assets/projects/project-auto-service.png';
 import projectDriverHomeSrc from './assets/projects/project-driver-home.png';
@@ -55,7 +63,7 @@ const navItems = [
   { label: '项目介绍', id: 'projects' },
   { label: '公司发展节点', id: 'development' },
   { label: '工作环境', id: 'working-environment' },
-  { label: '招贤纳士', id: 'careers' },
+  { label: '加入我们', id: 'careers' },
   { label: '关于我们', id: 'about-us' },
 ];
 
@@ -240,32 +248,32 @@ const companyDevelopmentMilestones = [
 const workingEnvironments = [
   {
     id: 'exterior',
-    label: '外景（Exterior）',
+    label: '公司外景',
     description: '建筑外景作为空间第一视觉印象，展现整体形象与气质。外立面结合现代设计语言，线条简洁大气，景观绿植有序排布，步行通道宽敞通透，预留充足停车与访客等候区域。合理规划人车动线，实现人流车流分流，保障通行安全。夜间配套景观照明，提升氛围感与辨识度。外景兼顾展示性与实用性，承接访客第一观感，打造整洁大气、兼具美学与功能性的外部界面，传递专业稳健的品牌形象。',
   },
   {
     id: 'stage',
-    label: '前台（Stage）',
+    label: '公司前台',
     description: '前台是空间接待核心，承担访客引导、形象展示功能。整体布局开阔通透，接待台面尺度适宜，背景墙融合品牌标识，塑造直观视觉焦点。配套访客等候座椅、自助饮水、信息展示设施，动线简洁，访客抵达后可快速完成登记接待。区域降噪处理，营造安静有序氛围。兼顾礼仪接待与门禁管理需求，实现访客分流、信息登记、咨询引导一体化，以精致规整的环境，建立访客对场所的初次良好认知。',
   },
   {
     id: 'working-area',
-    label: '工作区（Working area）',
+    label: '公司工作区',
     description: '开放式工作区为员工主要办公场景，侧重高效协作与舒适体验。模块化工位规整排布，预留充足通行间距，保障采光通风。配备办公插座、收纳柜体、文件置物空间，满足日常办公所需。区域划分协作交流点位与安静办公地带，平衡沟通需求与专注办公。灯光采用柔和护眼照明，降噪设计降低相互干扰。灵活适配团队日常办公、短时讨论，打造开放包容、秩序井然，兼顾专注工作与轻量交流的办公场景。',
   },
   {
     id: 'conference-room',
-    label: '会议室（Conference room）',
+    label: '公司会议室',
     description: '会议室满足研讨、方案评审、商务洽谈、线上会议多元需求。设置多种规格，适配小型研讨至多人会议场景。室内配备高清显示屏、视频会议设备、音响与书写白板，布线隐蔽整洁。桌椅布局灵活可调，隔音墙体保障空间私密性，避免声音相互干扰。采光与温控系统完善，营造舒适洽谈环境。规范的会议空间支撑内部工作沟通与外部商务会晤，保障交流高效开展，助力观点研讨、方案落地与商务对接。',
   },
   {
     id: 'atrium',
-    label: '中庭（Atrium）',
+    label: '公司中庭',
     description: '中庭作为建筑内部核心共享空间，起到空间枢纽、缓冲过渡作用。通高设计引入自然采光，搭配景观造景，打破封闭办公环境的压抑感。连通各个功能区域，承担人流集散、短时休憩功能。可作为临时小型分享、社群活动场地。开阔的尺度舒缓办公疲劳，形成视觉景观核心。衔接前台、工作区与公共区域，优化空间动线，打造松弛通透的室内绿洲，提升整体空间层次感与体验质感。',
   },
   {
     id: 'gym',
-    label: '健身房（Gym）',
+    label: '公司健身房',
     description: '健身房为员工配套休闲运动空间，倡导健康工作生活方式。场地划分有氧、力量训练区域，合理摆放跑步机、力量器械等设备，器械间距充足，保障运动安全。配备更衣、储物配套设施，通风与新风系统持续运作，维持空气清新。地面采用专业防滑减震材质，降低运动损伤风险。合理规划开放时段，方便员工工作间隙锻炼。丰富员工休闲选择，舒缓工作压力，增强场所归属感，构建健康多元的配套生态。',
   },
 ];
@@ -274,38 +282,90 @@ const workingEnvironmentLabels = workingEnvironments.map(({ label }) => label);
 const workingEnvironmentTransitions = [
   {
     id: 'stage',
-    forwardSrc: 'https://company-build-video.oss-cn-guangzhou.aliyuncs.com/%E8%BF%87%E6%B8%A1%E5%89%8D%E5%8F%B0.mp4',
-    reverseSrc: 'https://company-build-video.oss-cn-guangzhou.aliyuncs.com/%EF%BC%88%E5%80%92%E6%94%BE%EF%BC%89%E8%BF%87%E6%B8%A1%E5%89%8D%E5%8F%B0.mp4',
+    forwardSrc: 'https://company-build-video.oss-cn-guangzhou.aliyuncs.com/%E5%A4%96%E6%99%AF-%E5%89%8D%E5%8F%B0.mp4',
+    reverseSrc: 'https://company-build-video.oss-cn-guangzhou.aliyuncs.com/%EF%BC%88%E5%80%92%E6%94%BE%EF%BC%89%E5%A4%96%E6%99%AF-%E5%89%8D%E5%8F%B0.mp4',
   },
   {
     id: 'working-area',
-    forwardSrc: 'https://company-build-video.oss-cn-guangzhou.aliyuncs.com/%E8%BF%87%E6%B8%A1%E5%B7%A5%E4%BD%9C%E5%AE%A4.mp4',
-    reverseSrc: 'https://company-build-video.oss-cn-guangzhou.aliyuncs.com/%EF%BC%88%E5%80%92%E6%94%BE%EF%BC%89%E8%BF%87%E6%B8%A1%E5%B7%A5%E4%BD%9C%E5%8C%BA.mp4',
+    forwardSrc: 'https://company-build-video.oss-cn-guangzhou.aliyuncs.com/%E5%89%8D%E5%8F%B0-%E5%B7%A5%E4%BD%9C%E5%8C%BA.mp4',
+    reverseSrc: 'https://company-build-video.oss-cn-guangzhou.aliyuncs.com/%EF%BC%88%E5%80%92%E6%94%BE%EF%BC%89%E5%89%8D%E5%8F%B0-%E5%B7%A5%E4%BD%9C%E5%8C%BA.mp4',
   },
   {
     id: 'conference-room',
-    forwardSrc: 'https://company-build-video.oss-cn-guangzhou.aliyuncs.com/%E8%BF%87%E6%B8%A1%E4%BC%9A%E8%AE%AE%E5%AE%A4.mp4',
-    reverseSrc: 'https://company-build-video.oss-cn-guangzhou.aliyuncs.com/%EF%BC%88%E5%80%92%E6%94%BE%EF%BC%89%E8%BF%87%E6%B8%A1%E4%BC%9A%E8%AE%AE%E5%AE%A4.mp4',
+    forwardSrc: 'https://company-build-video.oss-cn-guangzhou.aliyuncs.com/%E5%B7%A5%E4%BD%9C%E5%8C%BA-%E4%BC%9A%E8%AE%AE%E5%AE%A4.mp4',
+    reverseSrc: 'https://company-build-video.oss-cn-guangzhou.aliyuncs.com/%EF%BC%88%E5%80%92%E6%94%BE%EF%BC%89%E5%B7%A5%E4%BD%9C%E5%8C%BA-%E4%BC%9A%E8%AE%AE%E5%AE%A4.mp4',
   },
   {
     id: 'atrium',
-    forwardSrc: 'https://company-build-video.oss-cn-guangzhou.aliyuncs.com/%E8%BF%87%E6%B8%A1%E4%B8%AD%E5%BA%AD.mp4',
-    reverseSrc: 'https://company-build-video.oss-cn-guangzhou.aliyuncs.com/%EF%BC%88%E5%80%92%E6%94%BE%EF%BC%89%E8%BF%87%E6%B8%A1%E4%B8%AD%E5%BA%AD.mp4',
+    forwardSrc: 'https://company-build-video.oss-cn-guangzhou.aliyuncs.com/%E4%BC%9A%E8%AE%AE%E5%AE%A4-%E4%B8%AD%E5%BA%AD.mp4',
+    reverseSrc: 'https://company-build-video.oss-cn-guangzhou.aliyuncs.com/%EF%BC%88%E5%80%92%E6%94%BE%EF%BC%89%E4%BC%9A%E8%AE%AE%E5%AE%A4-%E4%B8%AD%E5%BA%AD.mp4',
   },
   {
     id: 'gym',
-    forwardSrc: 'https://company-build-video.oss-cn-guangzhou.aliyuncs.com/%E8%BF%87%E6%B8%A1%E5%81%A5%E8%BA%AB%E6%88%BF.mp4',
-    reverseSrc: 'https://company-build-video.oss-cn-guangzhou.aliyuncs.com/%EF%BC%88%E5%80%92%E6%94%BE%EF%BC%89%E8%BF%87%E6%B8%A1%E5%81%A5%E8%BA%AB%E6%88%BF.mp4',
+    forwardSrc: 'https://company-build-video.oss-cn-guangzhou.aliyuncs.com/%E4%B8%AD%E5%BA%AD-%E5%81%A5%E8%BA%AB%E6%88%BF.mp4',
+    reverseSrc: 'https://company-build-video.oss-cn-guangzhou.aliyuncs.com/%EF%BC%88%E5%80%92%E6%94%BE%EF%BC%89%E4%B8%AD%E5%BA%AD-%E5%81%A5%E8%BA%AB%E6%88%BF.mp4',
   },
 ];
 const initialEnvironmentVideoKey = `${workingEnvironmentTransitions[0].id}-forward`;
+const workingEnvironmentDescriptionEnter = {
+  opacity: [0, 1, 1],
+  y: [200, 0, 0],
+};
+const workingEnvironmentDescriptionTransition = {
+  opacity: {
+    duration: 3,
+    times: [0, 0.5154, 1],
+    ease: ['easeOut', 'linear'],
+  },
+  y: {
+    duration: 3,
+    times: [0, 0.5154, 1],
+    ease: ['easeOut', 'linear'],
+  },
+};
 
-const placeholderSections = [
+const careerOpenings = [
   {
-    id: 'careers',
-    eyebrow: 'Careers',
-    title: '招贤纳士',
-    description: '这里预留岗位介绍、人才理念和投递入口，后续可扩展为招聘详情页。',
+    title: '产品经理',
+    description: '共 5 个项目 12 个产品岗位待入职',
+    image: careerCardPurpleSrc,
+    position: 'product',
+  },
+  {
+    title: '项目经理',
+    description: '共 5 个项目 12 个相关岗位待入职',
+    image: careerCardPinkSrc,
+    position: 'project',
+  },
+  {
+    title: 'UI 设计师',
+    description: '共 5 个项目 12 个相关岗位待入职',
+    image: careerCardGreenSrc,
+    position: 'ui',
+  },
+  {
+    title: '运维专家',
+    description: '共 5 个项目 12 个相关岗位待入职',
+    image: careerCardOrangeSrc,
+    position: 'operations',
+  },
+  {
+    title: '软件测试工程师',
+    description: '共 5 个项目 12 个相关岗位待入职',
+    image: careerCardPinkSrc,
+    position: 'testing',
+  },
+  {
+    title: '结构工程师',
+    description: '共 5 个项目 12 个相关岗位待入职',
+    image: careerCardGreenSrc,
+    position: 'structure',
+  },
+  {
+    title: '研发工程师',
+    description: '共 5 个项目 12 个相关岗位待入职',
+    image: careerCardBlueSrc,
+    position: 'research',
   },
 ];
 
@@ -323,11 +383,15 @@ const resetVideoElement = (video) => {
 };
 
 function App() {
+  const prefersReducedMotion = useReducedMotion();
   const [activeSection, setActiveSection] = useState('home');
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeService, setActiveService] = useState(null);
   const [isEnergyModalOpen, setIsEnergyModalOpen] = useState(false);
   const [energyModalScale, setEnergyModalScale] = useState(1);
+  const [isUiDesignerModalOpen, setIsUiDesignerModalOpen] = useState(false);
+  const [isUiDesignerModalExiting, setIsUiDesignerModalExiting] = useState(false);
+  const [uiDesignerModalScale, setUiDesignerModalScale] = useState(1);
   const [activeEnvironmentIndex, setActiveEnvironmentIndex] = useState(0);
   const [activeEnvironmentVideo, setActiveEnvironmentVideo] = useState(initialEnvironmentVideoKey);
   const [environmentVideosEnabled, setEnvironmentVideosEnabled] = useState(false);
@@ -339,6 +403,7 @@ function App() {
   const workingEnvironmentRef = useRef(null);
   const environmentVideoRefs = useRef({});
   const energyModalTriggerRef = useRef(null);
+  const uiDesignerModalTriggerRef = useRef(null);
 
   const activeNavItem = navItems.find((item) => item.id === activeSection) ?? navItems[0];
   const activeEnvironment = workingEnvironments[activeEnvironmentIndex];
@@ -347,6 +412,12 @@ function App() {
     1,
     Math.max(0.28, (window.innerWidth - 32) / 1000),
     Math.max(0.28, (window.innerHeight - 32) / 770),
+  );
+
+  const calculateUiDesignerModalScale = () => (
+    window.innerWidth > 1024
+      ? Math.min(1, window.innerWidth / 1920, (window.innerHeight - 32) / 800)
+      : Math.min(1, (window.innerWidth - 32) / 640, (window.innerHeight - 32) / 800)
   );
 
   const handleEnvironmentChange = (index) => {
@@ -401,6 +472,22 @@ function App() {
     window.requestAnimationFrame(() => energyModalTriggerRef.current?.focus());
   };
 
+  const openUiDesignerModal = () => {
+    setIsUiDesignerModalExiting(false);
+    setUiDesignerModalScale(calculateUiDesignerModalScale());
+    setIsUiDesignerModalOpen(true);
+  };
+
+  const closeUiDesignerModal = () => {
+    setIsUiDesignerModalExiting(true);
+    setIsUiDesignerModalOpen(false);
+  };
+
+  const handleUiDesignerModalExitComplete = () => {
+    setIsUiDesignerModalExiting(false);
+    window.requestAnimationFrame(() => uiDesignerModalTriggerRef.current?.focus());
+  };
+
   useEffect(() => {
     if (!isEnergyModalOpen) return undefined;
 
@@ -420,6 +507,26 @@ function App() {
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, [isEnergyModalOpen]);
+
+  useEffect(() => {
+    if (!isUiDesignerModalOpen) return undefined;
+
+    const previousOverflow = document.body.style.overflow;
+    const handleResize = () => setUiDesignerModalScale(calculateUiDesignerModalScale());
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') closeUiDesignerModal();
+    };
+
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('resize', handleResize);
+    document.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('resize', handleResize);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isUiDesignerModalOpen]);
 
   useEffect(() => {
     const sections = navItems
@@ -762,7 +869,7 @@ function App() {
 
     const ctx = gsap.context(() => {
       const revealBlocks = gsap.utils.toArray(
-        '.services-section .services-heading, .projects-section .section-heading, .working-environment-section .working-environment-heading, .placeholder-section .placeholder-panel, .contact-section .contact-panel',
+        '.services-section .services-heading, .projects-section .section-heading, .working-environment-section .working-environment-heading, .careers-section .careers-heading, .contact-section .contact-panel',
       );
 
       revealBlocks.forEach((block, index) => {
@@ -938,7 +1045,7 @@ function App() {
         ref={floatingNavRef}
         className={`floating-nav ${menuOpen ? 'is-open' : ''}`}
         aria-label="主导航"
-        aria-hidden={isEnergyModalOpen || undefined}
+        aria-hidden={isEnergyModalOpen || isUiDesignerModalOpen || undefined}
       >
         <button
           className="current-section-pill"
@@ -989,7 +1096,7 @@ function App() {
         </nav>
       </header>
 
-      <main aria-hidden={isEnergyModalOpen || undefined}>
+      <main aria-hidden={isEnergyModalOpen || isUiDesignerModalOpen || undefined}>
         <section id="home" className="hero section-screen" aria-labelledby="hero-title">
           <div className="hero-aurora-backdrop" aria-hidden="true">
             <Aurora
@@ -1259,6 +1366,13 @@ function App() {
           className="working-environment-section"
           aria-labelledby="working-environment-title"
         >
+          <img
+            className="working-environment-decoration"
+            src={workingEnvironmentDecorationSrc}
+            alt=""
+            aria-hidden="true"
+          />
+
           <div className="container working-environment-heading">
             <p className="eyebrow">WORKING ENVIRONMENT</p>
             <h2 id="working-environment-title">工作环境</h2>
@@ -1339,13 +1453,18 @@ function App() {
               <AnimatePresence mode="wait" initial={false}>
                 <motion.p
                   key={activeEnvironment.id}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
+                  initial={{ opacity: 0, y: 200 }}
+                  animate={activeSection === 'working-environment'
+                    ? workingEnvironmentDescriptionEnter
+                    : { opacity: 0, y: 200 }}
                   exit={{
                     opacity: 0,
+                    y: 200,
                     transition: { duration: 0.22, ease: 'easeIn' },
                   }}
-                  transition={{ duration: 0.36, ease: 'easeOut' }}
+                  transition={activeSection === 'working-environment'
+                    ? workingEnvironmentDescriptionTransition
+                    : { duration: 0.22, ease: 'easeIn' }}
                 >
                   {activeEnvironment.description}
                 </motion.p>
@@ -1360,20 +1479,87 @@ function App() {
           </div>
         </section>
 
-        {placeholderSections.map((section) => (
-          <section
-            className="placeholder-section page-section"
-            id={section.id}
-            key={section.id}
-            aria-labelledby={`${section.id}-title`}
-          >
-            <div className="container placeholder-panel">
-              <p className="eyebrow">{section.eyebrow}</p>
-              <h2 id={`${section.id}-title`}>{section.title}</h2>
-              <p>{section.description}</p>
+        <section id="careers" className="careers-section" aria-labelledby="careers-title">
+          <div className="careers-stage">
+            <div className="careers-heading">
+              <p className="eyebrow">JOIN US</p>
+              <h2 id="careers-title">加入我们</h2>
+              <p>我们招兵买马，共同进步；期待加入我们的大家庭</p>
             </div>
-          </section>
-        ))}
+
+            <div className="career-cards" aria-label="招聘岗位">
+              {careerOpenings.map((opening) => {
+                const isUiDesigner = opening.position === 'ui';
+                const isUiDesignerTransitionActive = isUiDesigner
+                  && (isUiDesignerModalOpen || isUiDesignerModalExiting);
+                const isUiDesignerModalPlaceholder = isUiDesigner && isUiDesignerModalOpen;
+                const isUiDesignerModalReturning = isUiDesigner && isUiDesignerModalExiting;
+                const isUiDesignerTransitionSource = isUiDesigner && !isUiDesignerModalOpen;
+                const CareerCard = isUiDesigner ? 'button' : 'article';
+                const cardVisual = (
+                  <>
+                    {isUiDesigner ? (
+                      <motion.img
+                        className="career-card-background"
+                        src={opening.image}
+                        alt=""
+                        aria-hidden="true"
+                        layoutId="ui-designer-card-image"
+                        transition={{
+                          layout: {
+                            duration: prefersReducedMotion ? 0 : 0.6,
+                            ease: 'easeOut',
+                          },
+                        }}
+                      />
+                    ) : (
+                      <img className="career-card-background" src={opening.image} alt="" aria-hidden="true" />
+                    )}
+                    <span className="career-card-content">
+                      <h3>{opening.title}</h3>
+                      <p>{opening.description}</p>
+                      <span className="career-card-cta">了解详情</span>
+                    </span>
+                  </>
+                );
+
+                return (
+                  <CareerCard
+                    className={`career-card career-card--${opening.position} ${isUiDesigner ? 'is-interactive' : ''} ${isUiDesignerModalPlaceholder ? 'is-modal-placeholder' : ''} ${isUiDesignerModalReturning ? 'is-modal-returning' : ''}`.trim()}
+                    key={opening.title}
+                    type={isUiDesigner ? 'button' : undefined}
+                    aria-label={isUiDesigner ? '查看 UI 设计师岗位详情' : undefined}
+                    onClick={isUiDesigner ? openUiDesignerModal : undefined}
+                    disabled={isUiDesignerTransitionActive || undefined}
+                    data-node-id={isUiDesigner ? '3290:1794' : undefined}
+                    {...(isUiDesigner ? { ref: uiDesignerModalTriggerRef } : {})}
+                  >
+                    {isUiDesigner ? (
+                      isUiDesignerTransitionSource ? (
+                        <motion.span
+                          className="career-card-shared-shell"
+                          layoutId="ui-designer-card-shell"
+                          style={{ borderRadius: 24 }}
+                          transition={{
+                            layout: {
+                              duration: prefersReducedMotion ? 0 : 0.6,
+                              ease: 'easeOut',
+                            },
+                          }}
+                        >
+                          {cardVisual}
+                        </motion.span>
+                      ) : null
+                    ) : cardVisual}
+                  </CareerCard>
+                );
+              })}
+            </div>
+
+            <img className="careers-character" src={careerCharacterSrc} alt="" aria-hidden="true" />
+            <div className="careers-fade" aria-hidden="true" />
+          </div>
+        </section>
 
         <section id="about-us" className="contact-section page-section" aria-labelledby="contact-title">
           <div className="container contact-panel">
@@ -1389,6 +1575,16 @@ function App() {
           </div>
         </section>
       </main>
+
+      <AnimatePresence onExitComplete={handleUiDesignerModalExitComplete}>
+        {isUiDesignerModalOpen ? (
+          <UiDesignerModal
+            key="ui-designer-modal"
+            onClose={closeUiDesignerModal}
+            scale={uiDesignerModalScale}
+          />
+        ) : null}
+      </AnimatePresence>
 
       <AnimatePresence>
         {isEnergyModalOpen ? (
