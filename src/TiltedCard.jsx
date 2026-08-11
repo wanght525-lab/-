@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react';
 import './TiltedCard.css';
 
@@ -15,18 +15,12 @@ export default function TiltedCard({
   foregroundContent = null,
   onClick,
   onKeyDown,
-  onMouseEnter,
-  onMouseLeave,
-  rotateAmplitude = 2.25,
   role,
-  scaleOnHover = 1.006,
   style,
   tabIndex,
 }) {
   const cardRef = useRef(null);
-  const hoveringRef = useRef(false);
   const prefersReducedMotion = useReducedMotion();
-  const [isHovering, setIsHovering] = useState(false);
 
   const pointerX = useMotionValue(0);
   const pointerY = useMotionValue(0);
@@ -48,26 +42,16 @@ export default function TiltedCard({
     foregroundScale.set(1);
   }
 
-  function activateHover(event) {
-    if (hoveringRef.current) return;
-
-    hoveringRef.current = true;
-    setIsHovering(true);
-
+  function handleMouseEnter() {
     if (!prefersReducedMotion) {
-      scale.set(scaleOnHover);
+      scale.set(1.006);
       foregroundZ.set(24);
       foregroundScale.set(1.012);
     }
-
-    onMouseEnter?.(event);
   }
 
   function handleMouseMove(event) {
     if (!cardRef.current) return;
-
-    activateHover(event);
-
     if (prefersReducedMotion) return;
 
     const rect = cardRef.current.getBoundingClientRect();
@@ -78,25 +62,18 @@ export default function TiltedCard({
 
     pointerX.set(normalizedX);
     pointerY.set(normalizedY);
-    rotateX.set(normalizedY * -rotateAmplitude);
-    rotateY.set(normalizedX * rotateAmplitude);
+    rotateX.set(normalizedY * -2.25);
+    rotateY.set(normalizedX * 2.25);
   }
 
-  function handleMouseEnter(event) {
-    activateHover(event);
-  }
-
-  function handleMouseLeave(event) {
-    hoveringRef.current = false;
-    setIsHovering(false);
+  function handleMouseLeave() {
     resetMotion();
-    onMouseLeave?.(event);
   }
 
   return (
     <article
       ref={cardRef}
-      className={`tilted-card-shell ${isHovering ? 'is-hovering' : ''}`.trim()}
+      className="tilted-card-shell"
       aria-label={ariaLabel}
       onClick={onClick}
       onKeyDown={onKeyDown}

@@ -1,20 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import careerCardGreenSrc from './assets/careers/card-green.png';
 import closeSrc from './assets/careers/ui-detail-close.svg';
-
-const skills = [
-  '1、熟练使用Axure、XMind、Visio等产品设计工具，可独立输出原型图、流程图、需求文档；',
-  '2、掌握用户调研、需求挖掘、竞品分析方法，具备完整的产品迭代思维；',
-  '3、熟悉互联网B端/C端产品逻辑，了解产品数据埋点、数据分析基础方法；',
-  '4、具备基础的项目协调能力，熟悉产品研发全流程。',
-];
-
-const requirements = [
-  '1、本科及以上学历，3年以上互联网产品经理工作经验，有SAAS、数字化系统产品经验者优先；',
-  '2、具备独立负责产品从需求调研、方案设计、落地迭代到数据复盘的全流程能力；3、逻辑思维清晰，善于拆解复杂业务问题，具备良好的文字功底和沟通协调能力；',
-  '4、抗压能力强，能适配项目迭代节奏，有良好的团队协作意识；5、无不良从业记录，学习能力强，可快速适配新业务场景。',
-];
 
 const skillsMotion = {
   initial: { opacity: 0, y: 100 },
@@ -40,9 +26,13 @@ const getMotionProps = (prefersReducedMotion, props) => (
     : props
 );
 
-export default function UiDesignerModal({ onClose, scale }) {
+export default function CareerModal({ opening, onClose, scale }) {
   const modalRef = useRef(null);
   const prefersReducedMotion = useReducedMotion();
+  const titleId = `career-modal-title-${opening.position}`;
+  const descriptionId = `career-modal-description-${opening.position}`;
+  const cardLayoutId = `career-card-shell-${opening.position}`;
+  const imageLayoutId = `career-card-image-${opening.position}`;
 
   useEffect(() => {
     modalRef.current?.focus({ preventScroll: true });
@@ -61,8 +51,8 @@ export default function UiDesignerModal({ onClose, scale }) {
     >
       <motion.div
         className="ui-designer-modal-sizer"
-        layoutId="ui-designer-card-shell"
-        data-node-id="3295:3971"
+        layoutId={cardLayoutId}
+        data-node-id={opening.detailNodeId}
         style={{
           width: 640 * scale,
           height: 800 * scale,
@@ -81,17 +71,17 @@ export default function UiDesignerModal({ onClose, scale }) {
           style={{ transform: `scale(${scale})` }}
           role="dialog"
           aria-modal="true"
-          aria-labelledby="ui-designer-modal-title"
-          aria-describedby="ui-designer-modal-description"
+          aria-labelledby={titleId}
+          aria-describedby={descriptionId}
           tabIndex={-1}
         >
           <header className="ui-designer-modal-header">
             <motion.img
               className="ui-designer-modal-header-image"
-              src={careerCardGreenSrc}
+              src={opening.image}
               alt=""
               aria-hidden="true"
-              layoutId="ui-designer-card-image"
+              layoutId={imageLayoutId}
               transition={{
                 layout: {
                   duration: prefersReducedMotion ? 0 : 0.6,
@@ -99,17 +89,15 @@ export default function UiDesignerModal({ onClose, scale }) {
                 },
               }}
             />
-            <h2 id="ui-designer-modal-title">UI 设计师</h2>
-            <p id="ui-designer-modal-description">共 5 个项目 12 个相关岗位待入职</p>
+            <h2 id={titleId}>{opening.title}</h2>
+            <p id={descriptionId}>{opening.description}</p>
             <div className="ui-designer-modal-tags" aria-label="岗位信息">
-              <span>杭州</span>
-              <span>全日制本科</span>
-              <span>5 年以上</span>
+              {opening.tags.map((tag) => <span key={tag}>{tag}</span>)}
             </div>
             <button
               className="ui-designer-modal-close"
               type="button"
-              aria-label="关闭 UI 设计师岗位详情"
+              aria-label={`关闭${opening.title}岗位详情`}
               onClick={onClose}
             >
               <img src={closeSrc} alt="" aria-hidden="true" />
@@ -126,7 +114,7 @@ export default function UiDesignerModal({ onClose, scale }) {
               {...getMotionProps(prefersReducedMotion, skillsMotion)}
             >
               <h3><span aria-hidden="true" />必备专业技能：</h3>
-              <div>{skills.map((item) => <p key={item}>{item}</p>)}</div>
+              <div><p>{opening.skills}</p></div>
             </motion.section>
 
             <div className="ui-designer-divider" aria-hidden="true">
@@ -152,7 +140,7 @@ export default function UiDesignerModal({ onClose, scale }) {
               {...getMotionProps(prefersReducedMotion, requirementsMotion)}
             >
               <h3><span aria-hidden="true" />任职要求：</h3>
-              <div>{requirements.map((item) => <p key={item}>{item}</p>)}</div>
+              <div><p>{opening.requirements}</p></div>
             </motion.section>
           </motion.div>
         </section>

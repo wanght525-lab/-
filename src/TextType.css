@@ -6,9 +6,9 @@
 .text-type__cursor {
   display: inline-block;
   margin-left: 0.08em;
-  opacity: 1;
+  animation: text-type-cursor 1s steps(1) infinite;
 }
 
-.text-type__cursor--hidden {
-  display: none;
+@keyframes text-type-cursor {
+  50% { opacity: 0; }
 }

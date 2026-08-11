@@ -14,7 +14,7 @@ import OptionWheel from './OptionWheel.jsx';
 import StarBorder from './StarBorder.jsx';
 import TextType from './TextType.jsx';
 import TiltedCard from './TiltedCard.jsx';
-import UiDesignerModal from './UiDesignerModal.jsx';
+import CareerModal from './CareerModal.jsx';
 import companyProfileFloorCutoutSrc from './assets/company-profile/floor-cutout.png';
 import companyDevelopmentCurveSrc from './assets/company-development/curve.svg';
 import companyDevelopmentImageSrc from './assets/company-development/image-layer.png';
@@ -24,13 +24,11 @@ import companyDevelopmentMarker3Src from './assets/company-development/marker-3.
 import companyDevelopmentMarker4Src from './assets/company-development/marker-4.svg';
 import companyDevelopmentMarker5Src from './assets/company-development/marker-5.svg';
 import companyDevelopmentTimelineSrc from './assets/company-development/timeline.svg';
-import workingEnvironmentDecorationSrc from './assets/working-environment/working-environment-decoration.svg';
 import careerCardBlueSrc from './assets/careers/card-blue.png';
 import careerCardGreenSrc from './assets/careers/card-green.png';
 import careerCardOrangeSrc from './assets/careers/card-orange.png';
 import careerCardPinkSrc from './assets/careers/card-pink.png';
 import careerCardPurpleSrc from './assets/careers/card-purple.png';
-import careerCharacterSrc from './assets/careers/character.png';
 import projectArrowSrc from './assets/projects/project-arrow.svg';
 import projectAutoServiceSrc from './assets/projects/project-auto-service.png';
 import projectDriverHomeSrc from './assets/projects/project-driver-home.png';
@@ -282,28 +280,28 @@ const workingEnvironmentLabels = workingEnvironments.map(({ label }) => label);
 const workingEnvironmentTransitions = [
   {
     id: 'stage',
-    forwardSrc: 'https://company-build-video.oss-cn-guangzhou.aliyuncs.com/%E5%A4%96%E6%99%AF-%E5%89%8D%E5%8F%B0.mp4',
-    reverseSrc: 'https://company-build-video.oss-cn-guangzhou.aliyuncs.com/%EF%BC%88%E5%80%92%E6%94%BE%EF%BC%89%E5%A4%96%E6%99%AF-%E5%89%8D%E5%8F%B0.mp4',
+    forwardSrc: 'https://company-sn-video.oss-cn-guangzhou.aliyuncs.com/%E5%A4%96%E6%99%AF-%E5%89%8D%E5%8F%B0.mp4',
+    reverseSrc: 'https://company-sn-video.oss-cn-guangzhou.aliyuncs.com/%EF%BC%88%E5%80%92%E6%94%BE%EF%BC%89%E5%A4%96%E6%99%AF-%E5%89%8D%E5%8F%B0.mp4',
   },
   {
     id: 'working-area',
-    forwardSrc: 'https://company-build-video.oss-cn-guangzhou.aliyuncs.com/%E5%89%8D%E5%8F%B0-%E5%B7%A5%E4%BD%9C%E5%8C%BA.mp4',
-    reverseSrc: 'https://company-build-video.oss-cn-guangzhou.aliyuncs.com/%EF%BC%88%E5%80%92%E6%94%BE%EF%BC%89%E5%89%8D%E5%8F%B0-%E5%B7%A5%E4%BD%9C%E5%8C%BA.mp4',
+    forwardSrc: 'https://company-sn-video.oss-cn-guangzhou.aliyuncs.com/%E5%89%8D%E5%8F%B0-%E5%B7%A5%E4%BD%9C%E5%8C%BA.mp4',
+    reverseSrc: 'https://company-sn-video.oss-cn-guangzhou.aliyuncs.com/%EF%BC%88%E5%80%92%E6%94%BE%EF%BC%89%E5%89%8D%E5%8F%B0-%E5%B7%A5%E4%BD%9C%E5%8C%BA1.mp4',
   },
   {
     id: 'conference-room',
-    forwardSrc: 'https://company-build-video.oss-cn-guangzhou.aliyuncs.com/%E5%B7%A5%E4%BD%9C%E5%8C%BA-%E4%BC%9A%E8%AE%AE%E5%AE%A4.mp4',
-    reverseSrc: 'https://company-build-video.oss-cn-guangzhou.aliyuncs.com/%EF%BC%88%E5%80%92%E6%94%BE%EF%BC%89%E5%B7%A5%E4%BD%9C%E5%8C%BA-%E4%BC%9A%E8%AE%AE%E5%AE%A4.mp4',
+    forwardSrc: 'https://company-sn-video.oss-cn-guangzhou.aliyuncs.com/%E5%B7%A5%E4%BD%9C%E5%8C%BA-%E4%BC%9A%E8%AE%AE%E5%AE%A4.mp4',
+    reverseSrc: 'https://company-sn-video.oss-cn-guangzhou.aliyuncs.com/%EF%BC%88%E5%80%92%E6%94%BE%EF%BC%89%E5%B7%A5%E4%BD%9C%E5%8C%BA-%E4%BC%9A%E8%AE%AE%E5%AE%A4.mp4',
   },
   {
     id: 'atrium',
-    forwardSrc: 'https://company-build-video.oss-cn-guangzhou.aliyuncs.com/%E4%BC%9A%E8%AE%AE%E5%AE%A4-%E4%B8%AD%E5%BA%AD.mp4',
-    reverseSrc: 'https://company-build-video.oss-cn-guangzhou.aliyuncs.com/%EF%BC%88%E5%80%92%E6%94%BE%EF%BC%89%E4%BC%9A%E8%AE%AE%E5%AE%A4-%E4%B8%AD%E5%BA%AD.mp4',
+    forwardSrc: 'https://company-sn-video.oss-cn-guangzhou.aliyuncs.com/%E4%BC%9A%E8%AE%AE%E5%AE%A4-%E4%B8%AD%E5%BA%AD.mp4',
+    reverseSrc: 'https://company-sn-video.oss-cn-guangzhou.aliyuncs.com/%EF%BC%88%E5%80%92%E6%94%BE%EF%BC%89%E4%BC%9A%E8%AE%AE%E5%AE%A4-%E4%B8%AD%E5%BA%AD.mp4',
   },
   {
     id: 'gym',
-    forwardSrc: 'https://company-build-video.oss-cn-guangzhou.aliyuncs.com/%E4%B8%AD%E5%BA%AD-%E5%81%A5%E8%BA%AB%E6%88%BF.mp4',
-    reverseSrc: 'https://company-build-video.oss-cn-guangzhou.aliyuncs.com/%EF%BC%88%E5%80%92%E6%94%BE%EF%BC%89%E4%B8%AD%E5%BA%AD-%E5%81%A5%E8%BA%AB%E6%88%BF.mp4',
+    forwardSrc: 'https://company-sn-video.oss-cn-guangzhou.aliyuncs.com/%E4%B8%AD%E5%BA%AD-%E5%81%A5%E8%BA%AB%E6%88%BF.mp4',
+    reverseSrc: 'https://company-sn-video.oss-cn-guangzhou.aliyuncs.com/%EF%BC%88%E5%80%92%E6%94%BE%EF%BC%89%E4%B8%AD%E5%BA%AD-%E5%81%A5%E8%BA%AB%E6%88%BF.mp4',
   },
 ];
 const initialEnvironmentVideoKey = `${workingEnvironmentTransitions[0].id}-forward`;
@@ -324,48 +322,128 @@ const workingEnvironmentDescriptionTransition = {
   },
 };
 
+const careerTags = ['杭州', '全日制本科', '5 年以上'];
+const careerCharacterAngleKeys = [
+  { angle: -180, sourceFrame: 377, spriteFrame: 0, direction: 'left' },
+  { angle: -157.5, sourceFrame: 397, spriteFrame: 1, direction: 'left-up-1' },
+  { angle: -135, sourceFrame: 407, spriteFrame: 2, direction: 'left-up' },
+  { angle: -112.5, sourceFrame: 418, spriteFrame: 3, direction: 'up-left-1' },
+  { angle: -90, sourceFrame: 428, spriteFrame: 4, direction: 'up' },
+  { angle: -67.5, sourceFrame: 51, spriteFrame: 5, direction: 'up-right-1' },
+  { angle: -45, sourceFrame: 81, spriteFrame: 6, direction: 'right-up' },
+  { angle: -22.5, sourceFrame: 122, spriteFrame: 7, direction: 'right-up-1' },
+  { angle: 0, sourceFrame: 153, spriteFrame: 8, direction: 'right' },
+  { angle: 22.5, sourceFrame: 183, spriteFrame: 9, direction: 'right-down-1' },
+  { angle: 45, sourceFrame: 214, spriteFrame: 10, direction: 'right-down' },
+  { angle: 67.5, sourceFrame: 244, spriteFrame: 11, direction: 'down-right-1' },
+  { angle: 90, sourceFrame: 275, spriteFrame: 12, direction: 'down' },
+  { angle: 112.5, sourceFrame: 305, spriteFrame: 13, direction: 'down-left-1' },
+  { angle: 135, sourceFrame: 326, spriteFrame: 14, direction: 'left-down' },
+  { angle: 157.5, sourceFrame: 346, spriteFrame: 15, direction: 'left-down-1' },
+];
+const careerCharacterSourceFrames = [
+  377, 384, 390, 397, 400, 404, 407, 411, 414, 418, 421, 425,
+  428, 463, 16, 51, 61, 71, 81, 95, 108, 122, 132, 143,
+  153, 163, 173, 183, 193, 204, 214, 224, 234, 244, 254, 265,
+  275, 285, 295, 305, 312, 319, 326, 333, 339, 346, 356, 367,
+];
+const careerCharacterFrames = careerCharacterSourceFrames.map((sourceFrame, spriteFrame) => ({
+  angle: -180 + spriteFrame * 7.5,
+  sourceFrame,
+  spriteFrame,
+}));
+const nearestAngle = (items, angle) => {
+  let nearest = items[0];
+  let nearestDistance = Infinity;
+  for (const item of items) {
+    const distance = Math.abs(((angle - item.angle + 540) % 360) - 180);
+    if (distance < nearestDistance) {
+      nearest = item;
+      nearestDistance = distance;
+    }
+  }
+  return nearest;
+};
+const productSkills = '1、熟练使用Axure、XMind、Visio等产品设计工具，可独立输出原型图、流程图、需求文档；2、掌握用户调研、需求挖掘、竞品分析方法，具备完整的产品迭代思维；3、熟悉互联网B端/C端产品逻辑，了解产品数据埋点、数据分析基础方法；4、具备基础的项目协调能力，熟悉产品研发全流程。';
+const productRequirements = '1、本科及以上学历，3年以上互联网产品经理工作经验，有SAAS、数字化系统产品经验者优先；2、具备独立负责产品从需求调研、方案设计、落地迭代到数据复盘的全流程能力；3、逻辑思维清晰，善于拆解复杂业务问题，具备良好的文字功底和沟通协调能力；4、抗压能力强，能适配项目迭代节奏，有良好的团队协作意识；5、无不良从业记录，学习能力强，可快速适配新业务场景。';
+
 const careerOpenings = [
   {
     title: '产品经理',
     description: '共 5 个项目 12 个产品岗位待入职',
     image: careerCardPurpleSrc,
     position: 'product',
+    cardNodeId: '3290:1868',
+    detailNodeId: '3372:6509',
+    tags: careerTags,
+    skills: productSkills,
+    requirements: productRequirements,
   },
   {
     title: '项目经理',
     description: '共 5 个项目 12 个相关岗位待入职',
     image: careerCardPinkSrc,
     position: 'project',
+    cardNodeId: '3290:1826',
+    detailNodeId: '3379:142',
+    tags: careerTags,
+    skills: '1、精通敏捷、瀑布式项目管理模式，熟练掌握项目立项、排期、推进、验收、复盘全流程；2、熟练使用Jira、Teambition、飞书项目等项目管理工具；3、具备需求拆解、进度管控、风险管控、资源协调能力；4、熟悉互联网软件研发流程，懂基础技术逻辑，可高效对接研发、产品、客户团队；5、具备项目成本、进度、质量全方位管控能力。',
+    requirements: '1、本科及以上学历，4年以上互联网项目管理经验，有ToB项目、政企项目管理经验优先；2、具备独立统筹中小型项目落地的能力，可有效把控项目进度、质量、风险；3、沟通协调能力优秀，可高效对接内外部资源，解决项目推进卡点；4、具备较强的数据分析、复盘总结能力，持续优化项目管理流程；5、责任心强，抗压能力突出，具备优秀的团队管理和统筹能力。',
   },
   {
     title: 'UI 设计师',
     description: '共 5 个项目 12 个相关岗位待入职',
     image: careerCardGreenSrc,
     position: 'ui',
+    cardNodeId: '3290:1794',
+    detailNodeId: '3295:3971',
+    tags: careerTags,
+    skills: productSkills,
+    requirements: productRequirements,
   },
   {
     title: '运维专家',
     description: '共 5 个项目 12 个相关岗位待入职',
     image: careerCardOrangeSrc,
     position: 'operations',
+    cardNodeId: '3290:1844',
+    detailNodeId: '3379:271',
+    tags: careerTags,
+    skills: '1、精通Linux、Windows服务器搭建、配置、维护和故障排查；2、熟练掌握阿里云/腾讯云主流云服务器、容器、负载均衡等云产品运维；3、精通Docker、K8s容器化部署与运维，熟悉微服务集群运维方案；4、掌握日志收集、监控告警体系搭建，熟练使用Prometheus、Grafana等工具；5、具备网络架构维护、服务器安全加固、数据备份与恢复能力，熟悉自动化运维脚本编写。',
+    requirements: '1、本科及以上学历，5年以上互联网运维工作经验，有中大型项目运维经验者优先；2、精通服务器、网络、容器运维核心技术，可独立处理各类线上运维故障；3、具备运维体系搭建、自动化运维优化、故障复盘优化能力；4、熟悉网络安全规范，具备服务器安全防护、风险排查能力；5、工作严谨负责，具备7*24小时应急响应意识，抗压能力强。',
   },
   {
     title: '软件测试工程师',
     description: '共 5 个项目 12 个相关岗位待入职',
     image: careerCardPinkSrc,
     position: 'testing',
+    cardNodeId: '3290:1802',
+    detailNodeId: '3379:658',
+    tags: careerTags,
+    skills: '1、精通功能测试、接口测试、兼容性测试、回归测试流程，熟练编写测试用例、测试报告；2、掌握HTTP/HTTPS协议，熟练使用Postman、JMeter等接口测试工具；3、具备基础Linux命令操作能力，可进行简单日志排查；4、熟悉MySQL数据库，掌握基础增删改查语句，可完成数据校验测试；5、有自动化测试、性能测试基础经验者优先。',
+    requirements: '1、本科及以上学历，2年以上互联网软件测试工作经验，有后端系统、小程序测试经验优先；2、熟悉完整的软件测试流程，可独立完成项目测试全流程工作；3、具备较强的问题排查能力、风险预判能力，能精准定位、反馈问题；4、工作严谨细致，责任心强，具备良好的文档撰写能力；5、善于沟通复盘，持续优化测试流程，具备团队协作精神。',
   },
   {
     title: '结构工程师',
     description: '共 5 个项目 12 个相关岗位待入职',
     image: careerCardGreenSrc,
     position: 'structure',
+    cardNodeId: '3290:1854',
+    detailNodeId: '3379:400',
+    tags: careerTags,
+    skills: '1、熟练使用SolidWorks、CAD、UG等结构设计软件，可独立完成产品结构建模、图纸绘制；2、熟悉塑胶、五金、钣金等常用材料特性及加工工艺；3、掌握产品结构设计、模具开发、样品打样、试产跟进全流程；4、熟悉产品安规标准、结构可靠性测试标准，可规避结构设计风险；5、具备结构优化、成本优化、工艺优化能力。',
+    requirements: '1、本科及以上学历，机械结构相关专业，3年以上消费类电子产品、智能设备结构设计经验优先；2、精通各类结构加工工艺，能独立完成产品结构方案设计、图纸输出、模具对接；3、具备较强的结构问题分析、整改优化能力，可解决生产、测试中的结构故障；4、熟悉产品量产流程，可高效对接工厂、供应链完成落地量产；5、工作认真细致，具备良好的创新能力、沟通能力和团队协作能力。',
   },
   {
     title: '研发工程师',
     description: '共 5 个项目 12 个相关岗位待入职',
     image: careerCardBlueSrc,
     position: 'research',
+    cardNodeId: '3290:1820',
+    detailNodeId: '3379:529',
+    tags: careerTags,
+    skills: '1、熟练掌握Java/Python/Go任意一种主流开发语言，具备扎实的编程基础；2、熟悉SpringBoot、MyBatis等主流开发框架，熟练掌握微服务架构基础；3、精通MySQL、Redis数据库，掌握缓存、事务、索引优化等技术；4、熟悉Linux开发环境，掌握Git版本控制工具；5、具备接口开发、数据对接、功能迭代开发能力，了解高并发、高可用技术方案。',
+    requirements: '1、本科及以上学历，3年以上后端研发经验，有企业数字化、平台系统开发经验者优先；2、扎实的数据结构、算法、计算机网络基础知识，代码规范、整洁；3、可独立完成模块需求开发、bug修复、性能优化工作；4、具备良好的问题解决能力，能快速排查线上技术问题；5、热爱技术，主动学习新技术，具备良好的团队协作和抗压能力。',
   },
 ];
 
@@ -389,9 +467,9 @@ function App() {
   const [activeService, setActiveService] = useState(null);
   const [isEnergyModalOpen, setIsEnergyModalOpen] = useState(false);
   const [energyModalScale, setEnergyModalScale] = useState(1);
-  const [isUiDesignerModalOpen, setIsUiDesignerModalOpen] = useState(false);
-  const [isUiDesignerModalExiting, setIsUiDesignerModalExiting] = useState(false);
-  const [uiDesignerModalScale, setUiDesignerModalScale] = useState(1);
+  const [activeCareer, setActiveCareer] = useState(null);
+  const [exitingCareerPosition, setExitingCareerPosition] = useState(null);
+  const [careerModalScale, setCareerModalScale] = useState(1);
   const [activeEnvironmentIndex, setActiveEnvironmentIndex] = useState(0);
   const [activeEnvironmentVideo, setActiveEnvironmentVideo] = useState(initialEnvironmentVideoKey);
   const [environmentVideosEnabled, setEnvironmentVideosEnabled] = useState(false);
@@ -403,7 +481,8 @@ function App() {
   const workingEnvironmentRef = useRef(null);
   const environmentVideoRefs = useRef({});
   const energyModalTriggerRef = useRef(null);
-  const uiDesignerModalTriggerRef = useRef(null);
+  const careerModalTriggerRef = useRef(null);
+  const careerCharacterRef = useRef(null);
 
   const activeNavItem = navItems.find((item) => item.id === activeSection) ?? navItems[0];
   const activeEnvironment = workingEnvironments[activeEnvironmentIndex];
@@ -414,7 +493,7 @@ function App() {
     Math.max(0.28, (window.innerHeight - 32) / 770),
   );
 
-  const calculateUiDesignerModalScale = () => (
+  const calculateCareerModalScale = () => (
     window.innerWidth > 1024
       ? Math.min(1, window.innerWidth / 1920, (window.innerHeight - 32) / 800)
       : Math.min(1, (window.innerWidth - 32) / 640, (window.innerHeight - 32) / 800)
@@ -472,20 +551,21 @@ function App() {
     window.requestAnimationFrame(() => energyModalTriggerRef.current?.focus());
   };
 
-  const openUiDesignerModal = () => {
-    setIsUiDesignerModalExiting(false);
-    setUiDesignerModalScale(calculateUiDesignerModalScale());
-    setIsUiDesignerModalOpen(true);
+  const openCareerModal = (opening, event) => {
+    careerModalTriggerRef.current = event.currentTarget;
+    setExitingCareerPosition(null);
+    setCareerModalScale(calculateCareerModalScale());
+    setActiveCareer(opening);
   };
 
-  const closeUiDesignerModal = () => {
-    setIsUiDesignerModalExiting(true);
-    setIsUiDesignerModalOpen(false);
+  const closeCareerModal = () => {
+    setExitingCareerPosition(activeCareer?.position ?? null);
+    setActiveCareer(null);
   };
 
-  const handleUiDesignerModalExitComplete = () => {
-    setIsUiDesignerModalExiting(false);
-    window.requestAnimationFrame(() => uiDesignerModalTriggerRef.current?.focus());
+  const handleCareerModalExitComplete = () => {
+    setExitingCareerPosition(null);
+    window.requestAnimationFrame(() => careerModalTriggerRef.current?.focus());
   };
 
   useEffect(() => {
@@ -509,12 +589,12 @@ function App() {
   }, [isEnergyModalOpen]);
 
   useEffect(() => {
-    if (!isUiDesignerModalOpen) return undefined;
+    if (!activeCareer) return undefined;
 
     const previousOverflow = document.body.style.overflow;
-    const handleResize = () => setUiDesignerModalScale(calculateUiDesignerModalScale());
+    const handleResize = () => setCareerModalScale(calculateCareerModalScale());
     const handleKeyDown = (event) => {
-      if (event.key === 'Escape') closeUiDesignerModal();
+      if (event.key === 'Escape') closeCareerModal();
     };
 
     document.body.style.overflow = 'hidden';
@@ -526,7 +606,85 @@ function App() {
       window.removeEventListener('resize', handleResize);
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isUiDesignerModalOpen]);
+  }, [activeCareer]);
+
+  useEffect(() => {
+    const character = careerCharacterRef.current;
+    const sprite = character?.querySelector('.careers-character-sprite');
+    if (!character || !sprite) return undefined;
+
+    let animationFrame = 0;
+    let currentAngle = null;
+    let targetAngle = null;
+    let previousTime = 0;
+    const resetCharacter = () => {
+      window.cancelAnimationFrame(animationFrame);
+      animationFrame = 0;
+      currentAngle = null;
+      targetAngle = null;
+      previousTime = 0;
+      character.classList.remove('is-looking');
+      character.dataset.direction = 'center';
+      character.dataset.frame = 'front';
+      character.dataset.sourceFrame = '0';
+    };
+    const renderCharacter = (time) => {
+      if (targetAngle === null) return;
+
+      const elapsed = previousTime ? Math.min(time - previousTime, 32) : 16;
+      const delta = ((targetAngle - currentAngle + 540) % 360) - 180;
+      const easedDelta = delta * (1 - Math.exp(-elapsed / 72));
+      const maxStep = elapsed * 0.45;
+      currentAngle += Math.sign(easedDelta) * Math.min(Math.abs(easedDelta), maxStep);
+      previousTime = time;
+
+      const frame = nearestAngle(careerCharacterFrames, currentAngle);
+      const direction = nearestAngle(careerCharacterAngleKeys, currentAngle);
+      const column = frame.spriteFrame % 8;
+      const row = Math.floor(frame.spriteFrame / 8);
+
+      sprite.style.backgroundPosition = `${column * 100 / 7}% ${row * 100 / 5}%`;
+      character.classList.add('is-looking');
+      character.dataset.direction = direction.direction;
+      character.dataset.frame = String(frame.spriteFrame);
+      character.dataset.sourceFrame = String(frame.sourceFrame);
+
+      if (Math.abs(delta) > 0.1) {
+        animationFrame = window.requestAnimationFrame(renderCharacter);
+      } else {
+        currentAngle = targetAngle;
+        animationFrame = 0;
+      }
+    };
+    const updateTarget = (x, y) => {
+      const rect = character.getBoundingClientRect();
+      const dx = x - (rect.left + rect.width * 0.5);
+      const dy = y - (rect.top + rect.height * 0.15);
+
+      if (Math.hypot(dx, dy) <= Math.max(56, rect.height * 0.08)) {
+        resetCharacter();
+        return;
+      }
+
+      targetAngle = Math.atan2(dy, dx) * 180 / Math.PI;
+      currentAngle ??= targetAngle;
+      if (!animationFrame) animationFrame = window.requestAnimationFrame(renderCharacter);
+    };
+    const handlePointerMove = (event) => {
+      updateTarget(event.clientX, event.clientY);
+    };
+
+    window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    document.addEventListener('pointerleave', resetCharacter);
+    window.addEventListener('blur', resetCharacter);
+
+    return () => {
+      window.cancelAnimationFrame(animationFrame);
+      window.removeEventListener('pointermove', handlePointerMove);
+      document.removeEventListener('pointerleave', resetCharacter);
+      window.removeEventListener('blur', resetCharacter);
+    };
+  }, []);
 
   useEffect(() => {
     const sections = navItems
@@ -1045,7 +1203,7 @@ function App() {
         ref={floatingNavRef}
         className={`floating-nav ${menuOpen ? 'is-open' : ''}`}
         aria-label="主导航"
-        aria-hidden={isEnergyModalOpen || isUiDesignerModalOpen || undefined}
+        aria-hidden={isEnergyModalOpen || Boolean(activeCareer || exitingCareerPosition) || undefined}
       >
         <button
           className="current-section-pill"
@@ -1096,7 +1254,7 @@ function App() {
         </nav>
       </header>
 
-      <main aria-hidden={isEnergyModalOpen || isUiDesignerModalOpen || undefined}>
+      <main aria-hidden={isEnergyModalOpen || Boolean(activeCareer || exitingCareerPosition) || undefined}>
         <section id="home" className="hero section-screen" aria-labelledby="hero-title">
           <div className="hero-aurora-backdrop" aria-hidden="true">
             <Aurora
@@ -1112,25 +1270,16 @@ function App() {
             <p className="eyebrow">Digital Intelligence · Energy Services</p>
             <h1 id="hero-title">
               <TextType
-                as="span"
                 text="打造数字化转型驱动标杆"
                 typingSpeed={95}
                 initialDelay={250}
-                loop={false}
-                showCursor={false}
-                startOnVisible
               />
               <TextType
-                as="span"
                 text="数智服务美好生活"
                 typingSpeed={95}
                 initialDelay={2550}
-                loop={false}
                 showCursor
                 hideCursorOnComplete
-                cursorCharacter="|"
-                cursorClassName="hero-title-cursor"
-                startOnVisible
               />
             </h1>
             <p className="hero-subtitle">
@@ -1366,13 +1515,6 @@ function App() {
           className="working-environment-section"
           aria-labelledby="working-environment-title"
         >
-          <img
-            className="working-environment-decoration"
-            src={workingEnvironmentDecorationSrc}
-            alt=""
-            aria-hidden="true"
-          />
-
           <div className="container working-environment-heading">
             <p className="eyebrow">WORKING ENVIRONMENT</p>
             <h2 id="working-environment-title">工作环境</h2>
@@ -1405,8 +1547,6 @@ function App() {
                       className={`working-environment-video${activeEnvironmentVideo === videoKey ? ' is-active' : ''}`}
                       src={environmentVideosEnabled ? transition[`${direction}Src`] : undefined}
                       aria-hidden="true"
-                      data-direction={direction}
-                      data-transition={transition.id}
                       disablePictureInPicture
                       disableRemotePlayback
                       muted
@@ -1427,7 +1567,6 @@ function App() {
             <div className="working-environment-wheel-shell">
               <OptionWheel
                 items={workingEnvironmentLabels}
-                defaultSelected={0}
                 selectedIndex={activeEnvironmentIndex}
                 isItemDisabled={isEnvironmentItemDisabled}
                 textColor="rgba(255, 255, 255, 0.46)"
@@ -1442,7 +1581,6 @@ function App() {
                 minOpacity={0.08}
                 smoothing={300}
                 inset={20}
-                loop={false}
                 className="working-environment-wheel"
                 ariaLabel="切换工作环境视频"
                 onChange={handleEnvironmentChange}
@@ -1489,32 +1627,26 @@ function App() {
 
             <div className="career-cards" aria-label="招聘岗位">
               {careerOpenings.map((opening) => {
-                const isUiDesigner = opening.position === 'ui';
-                const isUiDesignerTransitionActive = isUiDesigner
-                  && (isUiDesignerModalOpen || isUiDesignerModalExiting);
-                const isUiDesignerModalPlaceholder = isUiDesigner && isUiDesignerModalOpen;
-                const isUiDesignerModalReturning = isUiDesigner && isUiDesignerModalExiting;
-                const isUiDesignerTransitionSource = isUiDesigner && !isUiDesignerModalOpen;
-                const CareerCard = isUiDesigner ? 'button' : 'article';
+                const isModalPlaceholder = activeCareer?.position === opening.position;
+                const isModalReturning = exitingCareerPosition === opening.position;
+                const isTransitionActive = isModalPlaceholder || isModalReturning;
+                const cardLayoutId = `career-card-shell-${opening.position}`;
+                const imageLayoutId = `career-card-image-${opening.position}`;
                 const cardVisual = (
                   <>
-                    {isUiDesigner ? (
-                      <motion.img
-                        className="career-card-background"
-                        src={opening.image}
-                        alt=""
-                        aria-hidden="true"
-                        layoutId="ui-designer-card-image"
-                        transition={{
-                          layout: {
-                            duration: prefersReducedMotion ? 0 : 0.6,
-                            ease: 'easeOut',
-                          },
-                        }}
-                      />
-                    ) : (
-                      <img className="career-card-background" src={opening.image} alt="" aria-hidden="true" />
-                    )}
+                    <motion.img
+                      className="career-card-background"
+                      src={opening.image}
+                      alt=""
+                      aria-hidden="true"
+                      layoutId={imageLayoutId}
+                      transition={{
+                        layout: {
+                          duration: prefersReducedMotion ? 0 : 0.6,
+                          ease: 'easeOut',
+                        },
+                      }}
+                    />
                     <span className="career-card-content">
                       <h3>{opening.title}</h3>
                       <p>{opening.description}</p>
@@ -1524,39 +1656,50 @@ function App() {
                 );
 
                 return (
-                  <CareerCard
-                    className={`career-card career-card--${opening.position} ${isUiDesigner ? 'is-interactive' : ''} ${isUiDesignerModalPlaceholder ? 'is-modal-placeholder' : ''} ${isUiDesignerModalReturning ? 'is-modal-returning' : ''}`.trim()}
+                  <button
+                    className={`career-card career-card--${opening.position} is-interactive ${isModalPlaceholder ? 'is-modal-placeholder' : ''} ${isModalReturning ? 'is-modal-returning' : ''}`.trim()}
                     key={opening.title}
-                    type={isUiDesigner ? 'button' : undefined}
-                    aria-label={isUiDesigner ? '查看 UI 设计师岗位详情' : undefined}
-                    onClick={isUiDesigner ? openUiDesignerModal : undefined}
-                    disabled={isUiDesignerTransitionActive || undefined}
-                    data-node-id={isUiDesigner ? '3290:1794' : undefined}
-                    {...(isUiDesigner ? { ref: uiDesignerModalTriggerRef } : {})}
+                    type="button"
+                    aria-label={`查看${opening.title}岗位详情`}
+                    onClick={(event) => openCareerModal(opening, event)}
+                    disabled={isTransitionActive || undefined}
+                    data-node-id={opening.cardNodeId}
                   >
-                    {isUiDesigner ? (
-                      isUiDesignerTransitionSource ? (
-                        <motion.span
-                          className="career-card-shared-shell"
-                          layoutId="ui-designer-card-shell"
-                          style={{ borderRadius: 24 }}
-                          transition={{
-                            layout: {
-                              duration: prefersReducedMotion ? 0 : 0.6,
-                              ease: 'easeOut',
-                            },
-                          }}
-                        >
-                          {cardVisual}
-                        </motion.span>
-                      ) : null
-                    ) : cardVisual}
-                  </CareerCard>
+                    {!isModalPlaceholder ? (
+                      <motion.span
+                        className="career-card-shared-shell"
+                        layoutId={cardLayoutId}
+                        style={{ borderRadius: 24 }}
+                        transition={{
+                          layout: {
+                            duration: prefersReducedMotion ? 0 : 0.6,
+                            ease: 'easeOut',
+                          },
+                        }}
+                      >
+                        {cardVisual}
+                      </motion.span>
+                    ) : null}
+                  </button>
                 );
               })}
             </div>
 
-            <img className="careers-character" src={careerCharacterSrc} alt="" aria-hidden="true" />
+            <div
+              ref={careerCharacterRef}
+              className="careers-character"
+              data-direction="center"
+              data-frame="front"
+              data-source-frame="0"
+              aria-hidden="true"
+            >
+              <img
+                className="careers-character-front"
+                src="/character-look/frame_front.webp"
+                alt=""
+              />
+              <span className="careers-character-sprite" />
+            </div>
             <div className="careers-fade" aria-hidden="true" />
           </div>
         </section>
@@ -1576,12 +1719,13 @@ function App() {
         </section>
       </main>
 
-      <AnimatePresence onExitComplete={handleUiDesignerModalExitComplete}>
-        {isUiDesignerModalOpen ? (
-          <UiDesignerModal
-            key="ui-designer-modal"
-            onClose={closeUiDesignerModal}
-            scale={uiDesignerModalScale}
+      <AnimatePresence onExitComplete={handleCareerModalExitComplete}>
+        {activeCareer ? (
+          <CareerModal
+            key={`career-modal-${activeCareer.position}`}
+            opening={activeCareer}
+            onClose={closeCareerModal}
+            scale={careerModalScale}
           />
         ) : null}
       </AnimatePresence>

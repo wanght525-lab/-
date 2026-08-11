@@ -414,7 +414,6 @@ img {
 
 .hero h1,
 .section-heading h2,
-.placeholder-panel h2,
 .contact-panel h2 {
   margin: 0;
   color: var(--color-text);
@@ -560,14 +559,12 @@ img {
 }
 
 .section-heading h2,
-.placeholder-panel h2,
 .contact-panel h2 {
   font-size: clamp(28px, 2.7vw, 48px);
   line-height: 1.15;
 }
 
 .section-heading p:not(.eyebrow),
-.placeholder-panel p:not(.eyebrow),
 .contact-panel p {
   margin: 24px 0 0;
   color: var(--color-muted);
@@ -583,9 +580,6 @@ img {
 .section-heading .eyebrow,
 .section-heading h2,
 .section-heading p:not(.eyebrow),
-.placeholder-panel .eyebrow,
-.placeholder-panel h2,
-.placeholder-panel p:not(.eyebrow),
 .contact-panel .eyebrow,
 .contact-panel h2,
 .contact-panel p,
@@ -595,7 +589,6 @@ img {
   will-change: transform, opacity, filter, clip-path;
 }
 
-.placeholder-panel,
 .contact-panel {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
@@ -1037,7 +1030,7 @@ img {
   animation-play-state: paused;
 }
 
-.tilted-card-shell.is-hovering {
+.tilted-card-shell:hover {
   z-index: 2;
 }
 
@@ -1082,7 +1075,7 @@ img {
 }
 
 .project-card:hover,
-.tilted-card-shell.is-hovering .project-card {
+.tilted-card-shell:hover .project-card {
   z-index: 2;
   box-shadow:
     0 24px 56px rgba(0, 0, 0, 0.28),
@@ -2132,18 +2125,6 @@ img {
   transform: translateX(-50%);
 }
 
-.placeholder-section {
-  background: var(--color-bg);
-}
-
-.placeholder-panel {
-  padding: clamp(28px, 4.5vw, 58px);
-}
-
-.placeholder-panel p:not(.eyebrow) {
-  max-width: 760px;
-}
-
 .careers-section {
   position: relative;
   overflow: hidden;
@@ -2209,6 +2190,7 @@ img {
 }
 
 .career-card.is-interactive {
+  appearance: none;
   padding: 0;
   border: 0;
   font: inherit;
@@ -2333,7 +2315,7 @@ img {
   border-radius: 24px;
 }
 
-.career-card--ui .career-card-background {
+.career-card.is-interactive .career-card-background {
   transition: none;
 }
 
@@ -2351,13 +2333,13 @@ img {
   transform: scale(1.1);
 }
 
-.career-card--ui.is-modal-placeholder {
+.career-card.is-modal-placeholder {
   visibility: hidden;
   transform: none !important;
   pointer-events: none;
 }
 
-.career-card--ui.is-modal-returning {
+.career-card.is-modal-returning {
   background: transparent;
   box-shadow: none;
   transform: none !important;
@@ -2367,13 +2349,42 @@ img {
 .careers-character {
   position: absolute;
   z-index: 3;
-  top: 38.1406%;
-  left: 38.5417%;
-  width: 22.8646%;
-  height: auto;
-  max-width: none;
+  bottom: 0.5%;
+  left: 48.5%;
+  height: 62.56%;
+  aspect-ratio: 9 / 16;
+  transform: translateX(-50%);
   pointer-events: none;
   user-select: none;
+}
+
+.careers-character-front,
+.careers-character-sprite {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.careers-character-front {
+  object-fit: contain;
+  opacity: 1;
+  transition: opacity 120ms ease-out;
+}
+
+.careers-character-sprite {
+  background: url('/character-look/sprite.webp') 0 0 / 800% 600% no-repeat;
+  opacity: 0;
+  transition: opacity 120ms ease-out;
+  will-change: background-position;
+}
+
+.careers-character.is-looking .careers-character-front {
+  opacity: 0;
+}
+
+.careers-character.is-looking .careers-character-sprite {
+  opacity: 1;
 }
 
 .careers-fade {
@@ -2592,20 +2603,6 @@ img {
   scroll-margin-top: 0;
 }
 
-.working-environment-decoration {
-  position: absolute;
-  z-index: 0;
-  right: 0;
-  bottom: 10px;
-  left: 0;
-  display: block;
-  width: 100%;
-  height: auto;
-  max-width: none;
-  pointer-events: none;
-  user-select: none;
-}
-
 .working-environment-heading {
   position: relative;
   z-index: 4;
@@ -2645,21 +2642,19 @@ img {
 }
 
 .working-environment-stage {
-  position: absolute;
-  top: 294px;
-  right: 0;
-  bottom: 1px;
-  left: 0;
+  position: relative;
+  height: 690px;
+  margin-top: 24px;
 }
 
 .working-environment-gallery {
   position: absolute;
   top: 0;
-  right: max(12.5vw, calc((100vw - var(--container)) / 2));
-  width: min(1100px, 57.2916667vw);
-  aspect-ratio: 7 / 3;
+  right: 0;
+  width: min(1568px, 100%);
+  aspect-ratio: 196 / 85;
   overflow: hidden;
-  border-radius: 40px;
+  border-radius: 40px 0 0 40px;
   background: #10151a;
   isolation: isolate;
 }
@@ -2683,7 +2678,7 @@ img {
   height: calc(100% + 2px);
   max-width: none;
   border: 0;
-  border-radius: 40px;
+  border-radius: inherit;
   outline: 0;
   object-fit: cover;
   object-position: center;
@@ -2718,7 +2713,7 @@ img {
   position: absolute;
   z-index: 3;
   top: 65px;
-  left: max(12.5vw, calc((100vw - var(--container)) / 2));
+  left: max(var(--gutter), calc((100% - var(--container)) / 2));
   width: min(395px, 20.5729167vw);
   pointer-events: none;
 }
@@ -3339,11 +3334,6 @@ img {
   }
 
   .working-environment-stage {
-    position: relative;
-    top: auto;
-    right: auto;
-    bottom: auto;
-    left: auto;
     width: 100%;
     height: auto;
     min-height: 480px;

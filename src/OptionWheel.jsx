@@ -8,7 +8,6 @@ import './OptionWheel.css';
 
 function OptionWheel({
   items,
-  defaultSelected = 0,
   selectedIndex: controlledSelectedIndex,
   isItemDisabled = () => false,
   onChange,
@@ -24,25 +23,19 @@ function OptionWheel({
   minOpacity = 0.05,
   smoothing = 200,
   inset = 80,
-  loop = false,
-  soundUrl = '',
-  soundVolume = 0.5,
   ariaLabel = '选取工作环境',
   className = '',
 }) {
   const itemRefs = useRef([]);
-  const positionRef = useRef(defaultSelected);
-  const targetRef = useRef(defaultSelected);
+  const positionRef = useRef(0);
+  const targetRef = useRef(0);
   const animationFrameRef = useRef(null);
   const lastFrameRef = useRef(0);
   const configRef = useRef({});
   const onChangeRef = useRef(onChange);
   const isItemDisabledRef = useRef(isItemDisabled);
-  const selectedRef = useRef(defaultSelected);
-  const audioRef = useRef(null);
-  const audioUrlRef = useRef('');
-  const lastTickRef = useRef(0);
-  const [selectedIndex, setSelectedIndex] = useState(defaultSelected);
+  const selectedRef = useRef(0);
+  const [selectedIndex, setSelectedIndex] = useState(0);
 
   const rootFontSize = typeof window !== 'undefined'
     ? parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
@@ -60,10 +53,7 @@ function OptionWheel({
     fade,
     minOpacity,
     side,
-    loop,
     smoothing,
-    soundUrl,
-    soundVolume,
   };
 
   const runFrame = useCallback((now) => {
@@ -90,12 +80,7 @@ function OptionWheel({
       const element = elements[index];
       if (!element) continue;
 
-      let distanceFromCenter = index - next;
-      if (config.loop && count > 1) {
-        distanceFromCenter = ((distanceFromCenter % count) + count) % count;
-        if (distanceFromCenter > count / 2) distanceFromCenter -= count;
-      }
-
+      const distanceFromCenter = index - next;
       const distance = Math.abs(distanceFromCenter);
       let x = 0;
       let y = distanceFromCenter * config.rowHeight;
@@ -133,64 +118,26 @@ function OptionWheel({
     animationFrameRef.current = window.requestAnimationFrame(runFrame);
   }, [runFrame]);
 
-  const playTick = useCallback(() => {
-    const { soundUrl: url, soundVolume: volume } = configRef.current;
-    if (!url) return;
-
-    const now = performance.now();
-    if (now - lastTickRef.current < 70) return;
-    lastTickRef.current = now;
-
-    if (!audioRef.current || audioUrlRef.current !== url) {
-      audioRef.current = new Audio(url);
-      audioRef.current.preload = 'auto';
-      audioUrlRef.current = url;
-    }
-
-    const audio = audioRef.current;
-    audio.volume = Math.min(Math.max(volume, 0), 1);
-    audio.currentTime = 0;
-    audio.play()?.catch(() => {});
-  }, []);
-
   const applyTarget = useCallback((value, snap) => {
     const config = configRef.current;
-    let nextTarget = value;
-
-    if (!config.loop) {
-      nextTarget = Math.min(
-        Math.max(nextTarget, 0),
-        Math.max(config.count - 1, 0),
-      );
-    }
+    let nextTarget = Math.min(Math.max(value, 0), Math.max(config.count - 1, 0));
     if (snap) nextTarget = Math.round(nextTarget);
 
     targetRef.current = nextTarget;
-    const index = ((Math.round(nextTarget) % config.count) + config.count) % config.count;
+    const index = Math.round(nextTarget);
 
     if (index !== selectedRef.current) {
       selectedRef.current = index;
       setSelectedIndex(index);
       onChangeRef.current?.(index, config.items[index]);
-      playTick();
     }
 
     startLoop();
-  }, [playTick, startLoop]);
+  }, [startLoop]);
 
   const handleItemClick = useCallback((index) => {
     if (isItemDisabledRef.current?.(index, selectedRef.current)) return;
-
-    const config = configRef.current;
-    const current = targetRef.current;
-    let distance = index - (((current % config.count) + config.count) % config.count);
-
-    if (config.loop && config.count > 1) {
-      if (distance > config.count / 2) distance -= config.count;
-      else if (distance < -config.count / 2) distance += config.count;
-    }
-
-    applyTarget(current + distance, true);
+    applyTarget(index, true);
   }, [applyTarget]);
 
   useEffect(() => {
@@ -220,7 +167,6 @@ function OptionWheel({
     fade,
     minOpacity,
     side,
-    loop,
     smoothing,
     applyTarget,
   ]);
@@ -230,7 +176,6 @@ function OptionWheel({
       window.cancelAnimationFrame(animationFrameRef.current);
       animationFrameRef.current = null;
     }
-    audioRef.current?.pause();
   }, []);
 
   return (

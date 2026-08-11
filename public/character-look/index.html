@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>人物鼠标跟随演示</title>
+    <link rel="preload" as="image" href="./sprite.webp" />
+    <style>
+      * { box-sizing: border-box; }
+      html, body { width: 100%; height: 100%; margin: 0; background: #06090c; color: #fff; }
+      body { display: grid; overflow: hidden; place-items: center; font-family: system-ui, sans-serif; }
+      .stage { position: relative; width: min(100vw, 140.5564vh, 1920px); height: min(100vh, 71.1458vw, 1366px); overflow: hidden; }
+      .hint { position: absolute; top: 28px; left: 50%; z-index: 2; transform: translateX(-50%); color: rgba(255,255,255,.58); font-size: 14px; letter-spacing: .08em; }
+      .character { position: absolute; left: 48.5%; bottom: .5%; height: 62.56%; aspect-ratio: 9 / 16; transform: translateX(-50%); pointer-events: none; user-select: none; }
+      .front, .sprite { position: absolute; inset: 0; width: 100%; height: 100%; }
+      .front { object-fit: contain; opacity: 1; transition: opacity 120ms ease-out; }
+      .sprite { background: url('./sprite.webp') 0 0 / 800% 600% no-repeat; opacity: 0; transition: opacity 120ms ease-out; will-change: background-position; }
+      .character.is-looking .front { opacity: 0; }
+      .character.is-looking .sprite { opacity: 1; }
+    </style>
+  </head>
+  <body>
+    <main class="stage">
+      <p class="hint">移动鼠标，人物会看向指针方向</p>
+      <div id="character" class="character" data-direction="center" data-frame="front" data-source-frame="0" aria-hidden="true">
+        <img class="front" src="./frame_front.webp" alt="" />
+        <span class="sprite"></span>
+      </div>
+    </main>
+    <script>
+      const ANGLE_KEYS = [
+        { angle: -180, sourceFrame: 377, spriteFrame: 0, direction: 'left' },
+        { angle: -157.5, sourceFrame: 397, spriteFrame: 1, direction: 'left-up-1' },
+        { angle: -135, sourceFrame: 407, spriteFrame: 2, direction: 'left-up' },
+        { angle: -112.5, sourceFrame: 418, spriteFrame: 3, direction: 'up-left-1' },
+        { angle: -90, sourceFrame: 428, spriteFrame: 4, direction: 'up' },
+        { angle: -67.5, sourceFrame: 51, spriteFrame: 5, direction: 'up-right-1' },
+        { angle: -45, sourceFrame: 81, spriteFrame: 6, direction: 'right-up' },
+        { angle: -22.5, sourceFrame: 122, spriteFrame: 7, direction: 'right-up-1' },
+        { angle: 0, sourceFrame: 153, spriteFrame: 8, direction: 'right' },
+        { angle: 22.5, sourceFrame: 183, spriteFrame: 9, direction: 'right-down-1' },
+        { angle: 45, sourceFrame: 214, spriteFrame: 10, direction: 'right-down' },
+        { angle: 67.5, sourceFrame: 244, spriteFrame: 11, direction: 'down-right-1' },
+        { angle: 90, sourceFrame: 275, spriteFrame: 12, direction: 'down' },
+        { angle: 112.5, sourceFrame: 305, spriteFrame: 13, direction: 'down-left-1' },
+        { angle: 135, sourceFrame: 326, spriteFrame: 14, direction: 'left-down' },
+        { angle: 157.5, sourceFrame: 346, spriteFrame: 15, direction: 'left-down-1' },
+      ];
+      const SOURCE_FRAMES = [
+        377, 384, 390, 397, 400, 404, 407, 411, 414, 418, 421, 425,
+        428, 463, 16, 51, 61, 71, 81, 95, 108, 122, 132, 143,
+        153, 163, 173, 183, 193, 204, 214, 224, 234, 244, 254, 265,
+        275, 285, 295, 305, 312, 319, 326, 333, 339, 346, 356, 367,
+      ];
+      const FRAMES = SOURCE_FRAMES.map((sourceFrame, spriteFrame) => ({
+        angle: -180 + spriteFrame * 7.5,
+        sourceFrame,
+        spriteFrame,
+      }));
+      const nearestAngle = (items, angle) => {
+        let nearest = items[0];
+        let nearestDistance = Infinity;
+        for (const item of items) {
+          const distance = Math.abs(((angle - item.angle + 540) % 360) - 180);
+          if (distance < nearestDistance) {
+            nearest = item;
+            nearestDistance = distance;
+          }
+        }
+        return nearest;
+      };
+
+      const character = document.querySelector('#character');
+      const sprite = character.querySelector('.sprite');
+      let animationFrame = 0;
+      let currentAngle = null;
+      let targetAngle = null;
+      let previousTime = 0;
+
+      const reset = () => {
+        cancelAnimationFrame(animationFrame);
+        animationFrame = 0;
+        currentAngle = null;
+        targetAngle = null;
+        previousTime = 0;
+        character.classList.remove('is-looking');
+        character.dataset.direction = 'center';
+        character.dataset.frame = 'front';
+        character.dataset.sourceFrame = '0';
+      };
+
+      const render = (time) => {
+        if (targetAngle === null) return;
+        const elapsed = previousTime ? Math.min(time - previousTime, 32) : 16;
+        const delta = ((targetAngle - currentAngle + 540) % 360) - 180;
+        const easedDelta = delta * (1 - Math.exp(-elapsed / 72));
+        const maxStep = elapsed * 0.45;
+        currentAngle += Math.sign(easedDelta) * Math.min(Math.abs(easedDelta), maxStep);
+        previousTime = time;
+
+        const frame = nearestAngle(FRAMES, currentAngle);
+        const direction = nearestAngle(ANGLE_KEYS, currentAngle);
+        const column = frame.spriteFrame % 8;
+        const row = Math.floor(frame.spriteFrame / 8);
+
+        sprite.style.backgroundPosition = `${column * 100 / 7}% ${row * 100 / 5}%`;
+        character.classList.add('is-looking');
+        character.dataset.direction = direction.direction;
+        character.dataset.frame = String(frame.spriteFrame);
+        character.dataset.sourceFrame = String(frame.sourceFrame);
+
+        if (Math.abs(delta) > 0.1) {
+          animationFrame = requestAnimationFrame(render);
+        } else {
+          currentAngle = targetAngle;
+          animationFrame = 0;
+        }
+      };
+
+      const updateTarget = (x, y) => {
+        const rect = character.getBoundingClientRect();
+        const dx = x - (rect.left + rect.width * 0.5);
+        const dy = y - (rect.top + rect.height * 0.15);
+        if (Math.hypot(dx, dy) <= Math.max(56, rect.height * 0.08)) return reset();
+        targetAngle = Math.atan2(dy, dx) * 180 / Math.PI;
+        currentAngle ??= targetAngle;
+        if (!animationFrame) animationFrame = requestAnimationFrame(render);
+      };
+
+      window.addEventListener('pointermove', (event) => {
+        updateTarget(event.clientX, event.clientY);
+      }, { passive: true });
+      document.addEventListener('pointerleave', reset);
+      window.addEventListener('blur', reset);
+    </script>
+  </body>
+</html>
