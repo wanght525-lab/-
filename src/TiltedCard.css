@@ -13,7 +13,6 @@
   height: 100%;
   transform-style: preserve-3d;
   transform-origin: center;
-  will-change: transform;
 }
 
 .tilted-card-surface {
@@ -37,6 +36,10 @@
   transform-style: preserve-3d;
   transform-origin: center;
   backface-visibility: hidden;
+}
+
+.tilted-card-shell:hover .tilted-card-stage,
+.tilted-card-shell:hover .tilted-card-foreground {
   will-change: transform;
 }
 

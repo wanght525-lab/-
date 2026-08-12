@@ -12,11 +12,11 @@
       .stage { position: relative; width: min(100vw, 140.5564vh, 1920px); height: min(100vh, 71.1458vw, 1366px); overflow: hidden; }
       .hint { position: absolute; top: 28px; left: 50%; z-index: 2; transform: translateX(-50%); color: rgba(255,255,255,.58); font-size: 14px; letter-spacing: .08em; }
       .character { position: absolute; left: 48.5%; bottom: .5%; height: 62.56%; aspect-ratio: 9 / 16; transform: translateX(-50%); pointer-events: none; user-select: none; }
-      .front, .sprite { position: absolute; inset: 0; width: 100%; height: 100%; }
+      .front, .canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
       .front { object-fit: contain; opacity: 1; transition: opacity 120ms ease-out; }
-      .sprite { background: url('./sprite.webp') 0 0 / 800% 600% no-repeat; opacity: 0; transition: opacity 120ms ease-out; will-change: background-position; }
+      .canvas { opacity: 0; transition: opacity 120ms ease-out; will-change: opacity; }
       .character.is-looking .front { opacity: 0; }
-      .character.is-looking .sprite { opacity: 1; }
+      .character.is-looking .canvas { opacity: 1; }
     </style>
   </head>
   <body>
@@ -24,7 +24,7 @@
       <p class="hint">移动鼠标，人物会看向指针方向</p>
       <div id="character" class="character" data-direction="center" data-frame="front" data-source-frame="0" aria-hidden="true">
         <img class="front" src="./frame_front.webp" alt="" />
-        <span class="sprite"></span>
+        <canvas class="canvas" width="450" height="800"></canvas>
       </div>
     </main>
     <script>
@@ -71,11 +71,18 @@
       };
 
       const character = document.querySelector('#character');
-      const sprite = character.querySelector('.sprite');
+      const canvas = character.querySelector('.canvas');
+      const context = canvas.getContext('2d');
+      const sprite = new Image();
+      sprite.src = './sprite.webp';
       let animationFrame = 0;
       let currentAngle = null;
       let targetAngle = null;
       let previousTime = 0;
+      let pointerX = 0;
+      let pointerY = 0;
+      let renderedFrame = -1;
+      let spriteReady = false;
 
       const reset = () => {
         cancelAnimationFrame(animationFrame);
@@ -83,6 +90,7 @@
         currentAngle = null;
         targetAngle = null;
         previousTime = 0;
+        renderedFrame = -1;
         character.classList.remove('is-looking');
         character.dataset.direction = 'center';
         character.dataset.frame = 'front';
@@ -92,6 +100,11 @@
       const render = (time) => {
         if (targetAngle === null) return;
         const elapsed = previousTime ? Math.min(time - previousTime, 32) : 16;
+        const rect = character.getBoundingClientRect();
+        const dx = pointerX - (rect.left + rect.width * 0.5);
+        const dy = pointerY - (rect.top + rect.height * 0.15);
+        if (Math.hypot(dx, dy) <= Math.max(56, rect.height * 0.08)) return reset();
+        targetAngle = Math.atan2(dy, dx) * 180 / Math.PI;
         const delta = ((targetAngle - currentAngle + 540) % 360) - 180;
         const easedDelta = delta * (1 - Math.exp(-elapsed / 72));
         const maxStep = elapsed * 0.45;
@@ -100,11 +113,15 @@
 
         const frame = nearestAngle(FRAMES, currentAngle);
         const direction = nearestAngle(ANGLE_KEYS, currentAngle);
-        const column = frame.spriteFrame % 8;
-        const row = Math.floor(frame.spriteFrame / 8);
-
-        sprite.style.backgroundPosition = `${column * 100 / 7}% ${row * 100 / 5}%`;
-        character.classList.add('is-looking');
+        const position = ((currentAngle + 180) % 360 + 360) % 360 / 7.5;
+        const spriteFrame = Math.round(position) % 48;
+        if (spriteReady && spriteFrame !== renderedFrame) {
+          context.globalCompositeOperation = 'copy';
+          context.drawImage(sprite, spriteFrame % 8 * 450, Math.floor(spriteFrame / 8) * 800, 450, 800, 0, 0, 450, 800);
+          context.globalCompositeOperation = 'source-over';
+          renderedFrame = spriteFrame;
+        }
+        if (spriteReady) character.classList.add('is-looking');
         character.dataset.direction = direction.direction;
         character.dataset.frame = String(frame.spriteFrame);
         character.dataset.sourceFrame = String(frame.sourceFrame);
@@ -118,14 +135,20 @@
       };
 
       const updateTarget = (x, y) => {
-        const rect = character.getBoundingClientRect();
-        const dx = x - (rect.left + rect.width * 0.5);
-        const dy = y - (rect.top + rect.height * 0.15);
-        if (Math.hypot(dx, dy) <= Math.max(56, rect.height * 0.08)) return reset();
-        targetAngle = Math.atan2(dy, dx) * 180 / Math.PI;
-        currentAngle ??= targetAngle;
+        pointerX = x;
+        pointerY = y;
+        if (currentAngle === null) {
+          const rect = character.getBoundingClientRect();
+          currentAngle = Math.atan2(y - (rect.top + rect.height * 0.15), x - (rect.left + rect.width * 0.5)) * 180 / Math.PI;
+          targetAngle = currentAngle;
+        }
         if (!animationFrame) animationFrame = requestAnimationFrame(render);
       };
+
+      sprite.decode().then(() => {
+        spriteReady = true;
+        if (targetAngle !== null && !animationFrame) animationFrame = requestAnimationFrame(render);
+      }).catch(() => {});
 
       window.addEventListener('pointermove', (event) => {
         updateTarget(event.clientX, event.clientY);

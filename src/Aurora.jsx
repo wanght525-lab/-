@@ -124,7 +124,9 @@ export default function Aurora(props) {
     const renderer = new Renderer({
       alpha: true,
       premultipliedAlpha: true,
-      antialias: true,
+      antialias: false,
+      dpr: Math.min(window.devicePixelRatio, 1.5),
+      powerPreference: 'high-performance',
     });
     const gl = renderer.gl;
     gl.clearColor(0, 0, 0, 0);
@@ -171,27 +173,74 @@ export default function Aurora(props) {
     ctn.appendChild(gl.canvas);
 
     let animateId = 0;
+    let isVisible = false;
+    let isDocumentVisible = !document.hidden;
+    let lastFrameTime = 0;
+    let renderedStaticFrame = false;
+    const colorValues = colorStopsArray.map((value) => [...value]);
+
+    const updateColors = (stops) => {
+      stops.forEach((hex, index) => {
+        const color = new Color(hex);
+        colorValues[index][0] = color.r;
+        colorValues[index][1] = color.g;
+        colorValues[index][2] = color.b;
+      });
+    };
+
     const update = (t = 0) => {
-      if (!reduceMotion) {
+      animateId = 0;
+      if (!isVisible || !isDocumentVisible) return;
+
+      if (!reduceMotion && t - lastFrameTime < 1000 / 45) {
         animateId = requestAnimationFrame(update);
+        return;
       }
+      lastFrameTime = t;
+
       const { time = t * 0.01, speed = 1.0 } = propsRef.current;
       program.uniforms.uTime.value = time * speed * 0.1;
       program.uniforms.uAmplitude.value = propsRef.current.amplitude ?? 1.0;
       program.uniforms.uBlend.value = propsRef.current.blend ?? blend;
-      const stops = propsRef.current.colorStops ?? colorStops;
-      program.uniforms.uColorStops.value = stops.map((hex) => {
-        const c = new Color(hex);
-        return [c.r, c.g, c.b];
-      });
+      updateColors(propsRef.current.colorStops ?? colorStops);
+      program.uniforms.uColorStops.value = colorValues;
       renderer.render({ scene: mesh });
+
+      renderedStaticFrame = true;
+      if (!reduceMotion) animateId = requestAnimationFrame(update);
     };
-    update();
+
+    const syncAnimation = () => {
+      const shouldAnimate = isVisible && isDocumentVisible;
+      if (!shouldAnimate) {
+        cancelAnimationFrame(animateId);
+        animateId = 0;
+        return;
+      }
+
+      if (!animateId && (!reduceMotion || !renderedStaticFrame)) {
+        animateId = requestAnimationFrame(update);
+      }
+    };
+
+    const observer = new IntersectionObserver(([entry]) => {
+      isVisible = entry.isIntersecting;
+      syncAnimation();
+    });
+    const handleVisibilityChange = () => {
+      isDocumentVisible = !document.hidden;
+      syncAnimation();
+    };
+
+    observer.observe(ctn);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
 
     resize();
 
     return () => {
       cancelAnimationFrame(animateId);
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('resize', resize);
       if (ctn && gl.canvas.parentNode === ctn) {
         ctn.removeChild(gl.canvas);

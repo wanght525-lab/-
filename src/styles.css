@@ -2,7 +2,7 @@
   font-family: "HarmonyOS Sans SC";
   src:
     local("HarmonyOS Sans SC Light"),
-    url("./assets/fonts/HarmonyOS_SansSC_Light.ttf") format("truetype");
+    url("./assets/fonts/HarmonyOS_SansSC_Light.woff2") format("woff2");
   font-display: swap;
   font-style: normal;
   font-weight: 300;
@@ -12,7 +12,7 @@
   font-family: "HarmonyOS Sans SC";
   src:
     local("HarmonyOS Sans SC Regular"),
-    url("./assets/fonts/HarmonyOS_SansSC_Regular.ttf") format("truetype");
+    url("./assets/fonts/HarmonyOS_SansSC_Regular.woff2") format("woff2");
   font-display: swap;
   font-style: normal;
   font-weight: 400;
@@ -22,7 +22,7 @@
   font-family: "HarmonyOS Sans SC";
   src:
     local("HarmonyOS Sans SC Medium"),
-    url("./assets/fonts/HarmonyOS_SansSC_Medium.ttf") format("truetype");
+    url("./assets/fonts/HarmonyOS_SansSC_Medium.woff2") format("woff2");
   font-display: swap;
   font-style: normal;
   font-weight: 500;
@@ -32,7 +32,7 @@
   font-family: "HarmonyOS Sans SC";
   src:
     local("HarmonyOS Sans SC Bold"),
-    url("./assets/fonts/HarmonyOS_SansSC_Bold.ttf") format("truetype");
+    url("./assets/fonts/HarmonyOS_SansSC_Bold.woff2") format("woff2");
   font-display: swap;
   font-style: normal;
   font-weight: 700;
@@ -42,7 +42,7 @@
   font-family: "HarmonyOS Sans SC";
   src:
     local("HarmonyOS Sans SC Black"),
-    url("./assets/fonts/HarmonyOS_SansSC_Black.ttf") format("truetype");
+    url("./assets/fonts/HarmonyOS_SansSC_Black.woff2") format("woff2");
   font-display: swap;
   font-style: normal;
   font-weight: 900;
@@ -50,18 +50,12 @@
 
 :root {
   --color-bg: #05070a;
-  --color-bg-soft: #0a1018;
-  --color-surface: rgba(14, 22, 33, 0.72);
-  --color-border: rgba(211, 223, 238, 0.15);
   --color-text: #f5f7fb;
   --color-muted: #a6b3c5;
-  --color-subtle: #6f7d91;
-  --color-accent: #d5202f;
   --color-cyan: #5cc8ff;
-  --shadow-card: 0 18px 48px rgba(0, 0, 0, 0.28);
-  --radius-card: 8px;
   --container: 1440px;
   --gutter: clamp(20px, 4vw, 56px);
+  --section-title-size: clamp(40px, 2.9167vw, 56px);
   font-family:
     "HarmonyOS Sans SC", "PingFang SC", "Hiragino Sans GB", Inter,
     ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
@@ -303,10 +297,6 @@ img {
   transform: scale(1);
 }
 
-.section-screen {
-  min-height: 100dvh;
-}
-
 .page-section {
   position: relative;
   padding: clamp(92px, 9vw, 150px) 0;
@@ -384,6 +374,18 @@ img {
   transform: perspective(800px) rotateX(58deg) translateY(4%);
   transform-origin: 50% 100%;
   animation: gridDrift 18s linear infinite;
+  animation-play-state: paused;
+}
+
+.hero.is-runtime-visible .hero-grid,
+.hero.is-runtime-visible .border-gradient-bottom,
+.hero.is-runtime-visible .border-gradient-top {
+  animation-play-state: running;
+}
+
+.hero .border-gradient-bottom,
+.hero .border-gradient-top {
+  animation-play-state: paused;
 }
 
 .hero::after {
@@ -413,8 +415,7 @@ img {
 }
 
 .hero h1,
-.section-heading h2,
-.contact-panel h2 {
+.section-heading h2 {
   margin: 0;
   color: var(--color-text);
   font-weight: 700;
@@ -472,39 +473,6 @@ img {
   margin-top: 48px;
 }
 
-.primary-action {
-  display: inline-flex;
-  position: relative;
-  min-height: 48px;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  border-radius: 999px;
-  font-weight: 700;
-  cursor: pointer;
-  transition:
-    transform 220ms ease,
-    border-color 220ms ease,
-    background 220ms ease,
-    box-shadow 220ms ease,
-    color 220ms ease;
-}
-
-.primary-action {
-  padding: 0 24px;
-  color: #ffffff;
-  background: linear-gradient(135deg, var(--color-accent), #9c1221);
-  box-shadow: 0 14px 34px rgba(213, 32, 47, 0.24);
-}
-
-.primary-action:hover {
-  transform: translateY(-2px);
-}
-
-.primary-action:hover {
-  box-shadow: 0 18px 44px rgba(213, 32, 47, 0.34);
-}
-
 .hero-project-button {
   border-radius: 28px;
   background: rgba(13, 4, 24, 0.92);
@@ -558,14 +526,12 @@ img {
   transform: translateY(0) scale(0.99);
 }
 
-.section-heading h2,
-.contact-panel h2 {
-  font-size: clamp(28px, 2.7vw, 48px);
+.section-heading h2 {
+  font-size: var(--section-title-size);
   line-height: 1.15;
 }
 
-.section-heading p:not(.eyebrow),
-.contact-panel p {
+.section-heading p:not(.eyebrow) {
   margin: 24px 0 0;
   color: var(--color-muted);
   font-size: clamp(15px, 1vw, 17px);
@@ -575,28 +541,6 @@ img {
 .section-heading {
   max-width: 860px;
   margin-bottom: clamp(34px, 4.6vw, 70px);
-}
-
-.section-heading .eyebrow,
-.section-heading h2,
-.section-heading p:not(.eyebrow),
-.contact-panel .eyebrow,
-.contact-panel h2,
-.contact-panel p,
-.contact-panel .primary-action,
-.company-development-heading > *,
-.project-marquee {
-  will-change: transform, opacity, filter, clip-path;
-}
-
-.contact-panel {
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-card);
-  background:
-    linear-gradient(145deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.028)),
-    var(--color-surface);
-  box-shadow: var(--shadow-card);
-  backdrop-filter: blur(18px);
 }
 
 .company-profile-section {
@@ -626,6 +570,14 @@ img {
   background: var(--color-bg);
   object-fit: contain;
   pointer-events: none;
+}
+
+.services-section,
+.projects-section,
+.company-development-section,
+.working-environment-section,
+.careers-section {
+  content-visibility: auto;
 }
 
 .company-profile-floor-cutout,
@@ -749,7 +701,7 @@ img {
 .services-heading h2 {
   margin: 2px 0 0;
   color: #ffffff;
-  font-size: clamp(40px, 2.92vw, 56px);
+  font-size: var(--section-title-size);
   font-weight: 700;
   letter-spacing: 0.05em;
   line-height: 1.18;
@@ -993,7 +945,7 @@ img {
 
 .projects-section .section-heading h2 {
   margin-top: 0;
-  font-size: clamp(36px, 2.5vw, 48px);
+  font-size: var(--section-title-size);
   font-weight: 700;
   letter-spacing: 0.05em;
 }
@@ -1021,9 +973,19 @@ img {
   gap: var(--project-card-gap);
   margin-left: clamp(-220px, -11.5vw, -72px);
   animation: marquee 52s linear infinite;
+  animation-play-state: paused;
   perspective: 1200px;
   perspective-origin: 50% 50%;
   will-change: transform;
+}
+
+.projects-section.is-runtime-visible .project-track {
+  animation-play-state: running;
+}
+
+.projects-section:not(:is(:hover, :focus-within)) .tilted-card-stage,
+.projects-section:not(:is(:hover, :focus-within)) .tilted-card-foreground {
+  will-change: auto;
 }
 
 .project-track:has(.tilted-card-shell:hover) {
@@ -1970,7 +1932,7 @@ img {
 .company-development-heading h2 {
   margin: 0;
   color: #ffffff;
-  font-size: clamp(36px, 2.5vw, 48px);
+  font-size: var(--section-title-size);
   font-weight: 700;
   letter-spacing: 0.05em;
   line-height: 1.28;
@@ -2110,21 +2072,6 @@ img {
   --copy-width: 156px;
 }
 
-.company-development-section.is-reduced-motion .company-development-heading > *,
-.company-development-section.is-reduced-motion .company-development-curve,
-.company-development-section.is-reduced-motion .company-development-timeline,
-.company-development-section.is-reduced-motion .development-milestone {
-  opacity: 1;
-  visibility: visible;
-  clip-path: inset(0 0 0 0);
-  filter: none;
-  transform: none;
-}
-
-.company-development-section.is-reduced-motion .company-development-curve {
-  transform: translateX(-50%);
-}
-
 .careers-section {
   position: relative;
   overflow: hidden;
@@ -2157,7 +2104,7 @@ img {
 .careers-heading h2 {
   margin: 0.625vw 0 0;
   color: #ffffff;
-  font-size: clamp(38px, 2.9167vw, 56px);
+  font-size: var(--section-title-size);
   font-weight: 700;
   letter-spacing: 0.05em;
   line-height: 1.1786;
@@ -2181,12 +2128,11 @@ img {
   position: absolute;
   width: 20.8333%;
   height: 13.7628%;
-  overflow: hidden;
+  overflow: visible;
   border-radius: clamp(16px, 1.25vw, 24px);
   color: #ffffff;
-  background: #202020;
-  box-shadow: 0 18px 56px rgba(0, 0, 0, 0.2);
-  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 260ms ease;
+  background: transparent;
+  box-shadow: none;
 }
 
 .career-card.is-interactive {
@@ -2202,8 +2148,19 @@ img {
   position: absolute;
   inset: 0;
   display: block;
+  box-sizing: border-box;
+  border-radius: inherit;
+}
+
+.career-card-visual {
+  position: absolute;
+  inset: 0;
+  display: block;
   overflow: hidden;
+  border-radius: inherit;
   background: #202020;
+  box-shadow: 0 18px 56px rgba(0, 0, 0, 0.2);
+  transform-origin: center;
 }
 
 .career-card--product {
@@ -2311,10 +2268,6 @@ img {
   top: 11.7021%;
 }
 
-.career-card--ui {
-  border-radius: 24px;
-}
-
 .career-card.is-interactive .career-card-background {
   transition: none;
 }
@@ -2329,20 +2282,20 @@ img {
 
 .career-card:hover {
   z-index: 20;
+}
+
+.career-card:hover .career-card-visual {
   box-shadow: 0 24px 68px rgba(0, 0, 0, 0.32);
-  transform: scale(1.1);
 }
 
 .career-card.is-modal-placeholder {
   visibility: hidden;
-  transform: none !important;
   pointer-events: none;
 }
 
 .career-card.is-modal-returning {
   background: transparent;
   box-shadow: none;
-  transform: none !important;
   pointer-events: none;
 }
 
@@ -2359,7 +2312,7 @@ img {
 }
 
 .careers-character-front,
-.careers-character-sprite {
+.careers-character-canvas {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -2372,18 +2325,17 @@ img {
   transition: opacity 120ms ease-out;
 }
 
-.careers-character-sprite {
-  background: url('/character-look/sprite.webp') 0 0 / 800% 600% no-repeat;
+.careers-character-canvas {
   opacity: 0;
   transition: opacity 120ms ease-out;
-  will-change: background-position;
+  will-change: opacity;
 }
 
 .careers-character.is-looking .careers-character-front {
   opacity: 0;
 }
 
-.careers-character.is-looking .careers-character-sprite {
+.careers-character.is-looking .careers-character-canvas {
   opacity: 1;
 }
 
@@ -2622,7 +2574,7 @@ img {
 .working-environment-heading h2 {
   margin: 12px 0 0;
   color: #ffffff;
-  font-size: 56px;
+  font-size: var(--section-title-size);
   font-weight: 700;
   letter-spacing: 2.8px;
   line-height: 1;
@@ -2635,10 +2587,6 @@ img {
   font-size: 24px;
   font-weight: 500;
   line-height: 40px;
-}
-
-.working-environment-heading > * {
-  will-change: transform, opacity, filter, clip-path;
 }
 
 .working-environment-stage {
@@ -2729,23 +2677,6 @@ img {
   text-shadow: 0 2px 16px rgba(0, 0, 0, 0.72);
 }
 
-.contact-section {
-  padding-bottom: clamp(70px, 8vw, 120px);
-  background: var(--color-bg);
-}
-
-.contact-panel {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 32px;
-  padding: clamp(32px, 5vw, 68px);
-}
-
-.contact-panel p {
-  max-width: 720px;
-}
-
 @keyframes gridDrift {
   from {
     background-position: 0 0;
@@ -2788,7 +2719,7 @@ img {
 
   .careers-heading h2 {
     margin-top: 10px;
-    font-size: 44px;
+    font-size: var(--section-title-size);
   }
 
   .careers-heading > p:not(.eyebrow) {
@@ -2849,11 +2780,6 @@ img {
     --project-card-gap: 28px;
   }
 
-  .contact-panel {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
   .company-development-section {
     min-height: 760px;
   }
@@ -2878,6 +2804,7 @@ img {
 @media (max-width: 760px) {
   :root {
     --gutter: 20px;
+    --section-title-size: clamp(30px, 8.6vw, 40px);
   }
 
   .careers-stage {
@@ -2886,7 +2813,7 @@ img {
   }
 
   .careers-heading h2 {
-    font-size: clamp(34px, 10vw, 42px);
+    font-size: var(--section-title-size);
   }
 
   .careers-heading > p:not(.eyebrow) {
@@ -2962,8 +2889,7 @@ img {
     letter-spacing: 0.03em;
   }
 
-  .hero-actions,
-  .primary-action {
+  .hero-actions {
     width: 100%;
   }
 
@@ -3057,7 +2983,7 @@ img {
 
   .services-heading h2 {
     margin-top: 5px;
-    font-size: clamp(30px, 8.6vw, 40px);
+    font-size: var(--section-title-size);
   }
 
   .services-heading p:not(.eyebrow) {
@@ -3141,7 +3067,7 @@ img {
   }
 
   .projects-section .section-heading h2 {
-    font-size: clamp(30px, 8.6vw, 40px);
+    font-size: var(--section-title-size);
   }
 
   .projects-section .section-heading p:not(.eyebrow) {
@@ -3298,7 +3224,7 @@ img {
 
   .company-development-heading h2 {
     margin-top: 8px;
-    font-size: clamp(30px, 8.6vw, 40px);
+    font-size: var(--section-title-size);
   }
 
   .company-development-heading p:not(.company-development-eyebrow) {
@@ -3323,7 +3249,7 @@ img {
 
   .working-environment-heading h2 {
     margin-top: 8px;
-    font-size: clamp(30px, 8.6vw, 40px);
+    font-size: var(--section-title-size);
     letter-spacing: 0.05em;
   }
 
@@ -3459,7 +3385,6 @@ img {
     animation: none !important;
   }
 
-  .company-development-heading > *,
   .company-development-curve,
   .company-development-timeline,
   .development-milestone {

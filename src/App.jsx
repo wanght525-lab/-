@@ -1,13 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import {
-  ArrowRight,
-  Menu,
-  X,
-} from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import gsap from 'gsap';
 import { CustomEase } from 'gsap/CustomEase';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion, useInView, useReducedMotion } from 'motion/react';
 import Aurora from './Aurora.jsx';
 import EnergyProjectModal from './EnergyProjectModal.jsx';
 import OptionWheel from './OptionWheel.jsx';
@@ -62,7 +58,6 @@ const navItems = [
   { label: '公司发展节点', id: 'development' },
   { label: '工作环境', id: 'working-environment' },
   { label: '加入我们', id: 'careers' },
-  { label: '关于我们', id: 'about-us' },
 ];
 
 const services = [
@@ -323,6 +318,19 @@ const workingEnvironmentDescriptionTransition = {
 };
 
 const careerTags = ['杭州', '全日制本科', '5 年以上'];
+const careerCardEntryOffsets = {
+  product: { x: '-4.25%', y: '372.45%' },
+  project: { x: '103.75%', y: '315%' },
+  ui: { x: '-112.25%', y: '332.55%' },
+  operations: { x: '132.5%', y: '198%' },
+  testing: { x: '-132.25%', y: '215.5%' },
+  structure: { x: '94.25%', y: '81%' },
+  research: { x: '-104.25%', y: '98.5%' },
+};
+const careerCardEntryTransition = {
+  duration: 0.8,
+  ease: 'easeIn',
+};
 const careerCharacterAngleKeys = [
   { angle: -180, sourceFrame: 377, spriteFrame: 0, direction: 'left' },
   { angle: -157.5, sourceFrame: 397, spriteFrame: 1, direction: 'left-up-1' },
@@ -373,8 +381,6 @@ const careerOpenings = [
     description: '共 5 个项目 12 个产品岗位待入职',
     image: careerCardPurpleSrc,
     position: 'product',
-    cardNodeId: '3290:1868',
-    detailNodeId: '3372:6509',
     tags: careerTags,
     skills: productSkills,
     requirements: productRequirements,
@@ -384,8 +390,6 @@ const careerOpenings = [
     description: '共 5 个项目 12 个相关岗位待入职',
     image: careerCardPinkSrc,
     position: 'project',
-    cardNodeId: '3290:1826',
-    detailNodeId: '3379:142',
     tags: careerTags,
     skills: '1、精通敏捷、瀑布式项目管理模式，熟练掌握项目立项、排期、推进、验收、复盘全流程；2、熟练使用Jira、Teambition、飞书项目等项目管理工具；3、具备需求拆解、进度管控、风险管控、资源协调能力；4、熟悉互联网软件研发流程，懂基础技术逻辑，可高效对接研发、产品、客户团队；5、具备项目成本、进度、质量全方位管控能力。',
     requirements: '1、本科及以上学历，4年以上互联网项目管理经验，有ToB项目、政企项目管理经验优先；2、具备独立统筹中小型项目落地的能力，可有效把控项目进度、质量、风险；3、沟通协调能力优秀，可高效对接内外部资源，解决项目推进卡点；4、具备较强的数据分析、复盘总结能力，持续优化项目管理流程；5、责任心强，抗压能力突出，具备优秀的团队管理和统筹能力。',
@@ -395,8 +399,6 @@ const careerOpenings = [
     description: '共 5 个项目 12 个相关岗位待入职',
     image: careerCardGreenSrc,
     position: 'ui',
-    cardNodeId: '3290:1794',
-    detailNodeId: '3295:3971',
     tags: careerTags,
     skills: productSkills,
     requirements: productRequirements,
@@ -406,8 +408,6 @@ const careerOpenings = [
     description: '共 5 个项目 12 个相关岗位待入职',
     image: careerCardOrangeSrc,
     position: 'operations',
-    cardNodeId: '3290:1844',
-    detailNodeId: '3379:271',
     tags: careerTags,
     skills: '1、精通Linux、Windows服务器搭建、配置、维护和故障排查；2、熟练掌握阿里云/腾讯云主流云服务器、容器、负载均衡等云产品运维；3、精通Docker、K8s容器化部署与运维，熟悉微服务集群运维方案；4、掌握日志收集、监控告警体系搭建，熟练使用Prometheus、Grafana等工具；5、具备网络架构维护、服务器安全加固、数据备份与恢复能力，熟悉自动化运维脚本编写。',
     requirements: '1、本科及以上学历，5年以上互联网运维工作经验，有中大型项目运维经验者优先；2、精通服务器、网络、容器运维核心技术，可独立处理各类线上运维故障；3、具备运维体系搭建、自动化运维优化、故障复盘优化能力；4、熟悉网络安全规范，具备服务器安全防护、风险排查能力；5、工作严谨负责，具备7*24小时应急响应意识，抗压能力强。',
@@ -417,8 +417,6 @@ const careerOpenings = [
     description: '共 5 个项目 12 个相关岗位待入职',
     image: careerCardPinkSrc,
     position: 'testing',
-    cardNodeId: '3290:1802',
-    detailNodeId: '3379:658',
     tags: careerTags,
     skills: '1、精通功能测试、接口测试、兼容性测试、回归测试流程，熟练编写测试用例、测试报告；2、掌握HTTP/HTTPS协议，熟练使用Postman、JMeter等接口测试工具；3、具备基础Linux命令操作能力，可进行简单日志排查；4、熟悉MySQL数据库，掌握基础增删改查语句，可完成数据校验测试；5、有自动化测试、性能测试基础经验者优先。',
     requirements: '1、本科及以上学历，2年以上互联网软件测试工作经验，有后端系统、小程序测试经验优先；2、熟悉完整的软件测试流程，可独立完成项目测试全流程工作；3、具备较强的问题排查能力、风险预判能力，能精准定位、反馈问题；4、工作严谨细致，责任心强，具备良好的文档撰写能力；5、善于沟通复盘，持续优化测试流程，具备团队协作精神。',
@@ -428,8 +426,6 @@ const careerOpenings = [
     description: '共 5 个项目 12 个相关岗位待入职',
     image: careerCardGreenSrc,
     position: 'structure',
-    cardNodeId: '3290:1854',
-    detailNodeId: '3379:400',
     tags: careerTags,
     skills: '1、熟练使用SolidWorks、CAD、UG等结构设计软件，可独立完成产品结构建模、图纸绘制；2、熟悉塑胶、五金、钣金等常用材料特性及加工工艺；3、掌握产品结构设计、模具开发、样品打样、试产跟进全流程；4、熟悉产品安规标准、结构可靠性测试标准，可规避结构设计风险；5、具备结构优化、成本优化、工艺优化能力。',
     requirements: '1、本科及以上学历，机械结构相关专业，3年以上消费类电子产品、智能设备结构设计经验优先；2、精通各类结构加工工艺，能独立完成产品结构方案设计、图纸输出、模具对接；3、具备较强的结构问题分析、整改优化能力，可解决生产、测试中的结构故障；4、熟悉产品量产流程，可高效对接工厂、供应链完成落地量产；5、工作认真细致，具备良好的创新能力、沟通能力和团队协作能力。',
@@ -439,8 +435,6 @@ const careerOpenings = [
     description: '共 5 个项目 12 个相关岗位待入职',
     image: careerCardBlueSrc,
     position: 'research',
-    cardNodeId: '3290:1820',
-    detailNodeId: '3379:529',
     tags: careerTags,
     skills: '1、熟练掌握Java/Python/Go任意一种主流开发语言，具备扎实的编程基础；2、熟悉SpringBoot、MyBatis等主流开发框架，熟练掌握微服务架构基础；3、精通MySQL、Redis数据库，掌握缓存、事务、索引优化等技术；4、熟悉Linux开发环境，掌握Git版本控制工具；5、具备接口开发、数据对接、功能迭代开发能力，了解高并发、高可用技术方案。',
     requirements: '1、本科及以上学历，3年以上后端研发经验，有企业数字化、平台系统开发经验者优先；2、扎实的数据结构、算法、计算机网络基础知识，代码规范、整洁；3、可独立完成模块需求开发、bug修复、性能优化工作；4、具备良好的问题解决能力，能快速排查线上技术问题；5、热爱技术，主动学习新技术，具备良好的团队协作和抗压能力。',
@@ -474,6 +468,9 @@ function App() {
   const [activeEnvironmentVideo, setActiveEnvironmentVideo] = useState(initialEnvironmentVideoKey);
   const [environmentVideosEnabled, setEnvironmentVideosEnabled] = useState(false);
   const [isEnvironmentTransitioning, setIsEnvironmentTransitioning] = useState(false);
+  const [isDesktopCareerLayout, setIsDesktopCareerLayout] = useState(
+    () => window.matchMedia('(min-width: 1025px)').matches,
+  );
   const floatingNavRef = useRef(null);
   const companyProfileRef = useRef(null);
   const companyProfileVideoRef = useRef(null);
@@ -483,6 +480,9 @@ function App() {
   const energyModalTriggerRef = useRef(null);
   const careerModalTriggerRef = useRef(null);
   const careerCharacterRef = useRef(null);
+  const careersSectionRef = useRef(null);
+  const careerCardsInView = useInView(careersSectionRef, { amount: 0.18 });
+  const careerCharacterInView = useRef(false);
 
   const activeNavItem = navItems.find((item) => item.id === activeSection) ?? navItems[0];
   const activeEnvironment = workingEnvironments[activeEnvironmentIndex];
@@ -569,6 +569,14 @@ function App() {
   };
 
   useEffect(() => {
+    const mediaQuery = window.matchMedia('(min-width: 1025px)');
+    const handleChange = (event) => setIsDesktopCareerLayout(event.matches);
+
+    mediaQuery.addEventListener('change', handleChange);
+    return () => mediaQuery.removeEventListener('change', handleChange);
+  }, []);
+
+  useEffect(() => {
     if (!isEnergyModalOpen) return undefined;
 
     const previousOverflow = document.body.style.overflow;
@@ -610,19 +618,38 @@ function App() {
 
   useEffect(() => {
     const character = careerCharacterRef.current;
-    const sprite = character?.querySelector('.careers-character-sprite');
-    if (!character || !sprite) return undefined;
+    const canvas = character?.querySelector('.careers-character-canvas');
+    const context = canvas?.getContext('2d');
+    if (!character || !canvas || !context) return undefined;
 
+    const sprite = new Image();
     let animationFrame = 0;
     let currentAngle = null;
     let targetAngle = null;
     let previousTime = 0;
+    let pointerX = 0;
+    let pointerY = 0;
+    let renderedFrame = -1;
+    let spriteReady = false;
+    let spriteRequested = false;
+    const loadSprite = () => {
+      if (spriteRequested) return;
+      spriteRequested = true;
+      sprite.src = '/character-look/sprite.webp';
+      sprite.decode().then(() => {
+        spriteReady = true;
+        if (targetAngle !== null && !animationFrame) {
+          animationFrame = window.requestAnimationFrame(renderCharacter);
+        }
+      }).catch(() => {});
+    };
     const resetCharacter = () => {
       window.cancelAnimationFrame(animationFrame);
       animationFrame = 0;
       currentAngle = null;
       targetAngle = null;
       previousTime = 0;
+      renderedFrame = -1;
       character.classList.remove('is-looking');
       character.dataset.direction = 'center';
       character.dataset.frame = 'front';
@@ -632,6 +659,14 @@ function App() {
       if (targetAngle === null) return;
 
       const elapsed = previousTime ? Math.min(time - previousTime, 32) : 16;
+      const rect = character.getBoundingClientRect();
+      const dx = pointerX - (rect.left + rect.width * 0.5);
+      const dy = pointerY - (rect.top + rect.height * 0.15);
+      if (Math.hypot(dx, dy) <= Math.max(56, rect.height * 0.08)) {
+        resetCharacter();
+        return;
+      }
+      targetAngle = Math.atan2(dy, dx) * 180 / Math.PI;
       const delta = ((targetAngle - currentAngle + 540) % 360) - 180;
       const easedDelta = delta * (1 - Math.exp(-elapsed / 72));
       const maxStep = elapsed * 0.45;
@@ -640,11 +675,15 @@ function App() {
 
       const frame = nearestAngle(careerCharacterFrames, currentAngle);
       const direction = nearestAngle(careerCharacterAngleKeys, currentAngle);
-      const column = frame.spriteFrame % 8;
-      const row = Math.floor(frame.spriteFrame / 8);
-
-      sprite.style.backgroundPosition = `${column * 100 / 7}% ${row * 100 / 5}%`;
-      character.classList.add('is-looking');
+      const position = ((currentAngle + 180) % 360 + 360) % 360 / 7.5;
+      const spriteFrame = Math.round(position) % 48;
+      if (spriteReady && spriteFrame !== renderedFrame) {
+        context.globalCompositeOperation = 'copy';
+        context.drawImage(sprite, spriteFrame % 8 * 450, Math.floor(spriteFrame / 8) * 800, 450, 800, 0, 0, 450, 800);
+        context.globalCompositeOperation = 'source-over';
+        renderedFrame = spriteFrame;
+      }
+      if (spriteReady) character.classList.add('is-looking');
       character.dataset.direction = direction.direction;
       character.dataset.frame = String(frame.spriteFrame);
       character.dataset.sourceFrame = String(frame.sourceFrame);
@@ -657,29 +696,36 @@ function App() {
       }
     };
     const updateTarget = (x, y) => {
-      const rect = character.getBoundingClientRect();
-      const dx = x - (rect.left + rect.width * 0.5);
-      const dy = y - (rect.top + rect.height * 0.15);
-
-      if (Math.hypot(dx, dy) <= Math.max(56, rect.height * 0.08)) {
-        resetCharacter();
-        return;
+      pointerX = x;
+      pointerY = y;
+      if (currentAngle === null) {
+        const rect = character.getBoundingClientRect();
+        currentAngle = Math.atan2(y - (rect.top + rect.height * 0.15), x - (rect.left + rect.width * 0.5)) * 180 / Math.PI;
+        targetAngle = currentAngle;
       }
-
-      targetAngle = Math.atan2(dy, dx) * 180 / Math.PI;
-      currentAngle ??= targetAngle;
       if (!animationFrame) animationFrame = window.requestAnimationFrame(renderCharacter);
     };
     const handlePointerMove = (event) => {
+      if (!careerCharacterInView.current) return;
+      loadSprite();
       updateTarget(event.clientX, event.clientY);
     };
 
+    const observer = new IntersectionObserver(([entry]) => {
+      careerCharacterInView.current = entry.isIntersecting;
+      if (entry.isIntersecting) loadSprite();
+      else resetCharacter();
+    }, { rootMargin: '20% 0px' });
+
+    observer.observe(character);
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
     document.addEventListener('pointerleave', resetCharacter);
     window.addEventListener('blur', resetCharacter);
 
     return () => {
       window.cancelAnimationFrame(animationFrame);
+      observer.disconnect();
+      careerCharacterInView.current = false;
       window.removeEventListener('pointermove', handlePointerMove);
       document.removeEventListener('pointerleave', resetCharacter);
       window.removeEventListener('blur', resetCharacter);
@@ -708,6 +754,18 @@ function App() {
     );
 
     sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const animatedSections = document.querySelectorAll('.hero, .projects-section');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        entry.target.classList.toggle('is-runtime-visible', entry.isIntersecting);
+      });
+    });
+
+    animatedSections.forEach((section) => observer.observe(section));
     return () => observer.disconnect();
   }, []);
 
@@ -879,29 +937,13 @@ function App() {
 
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    if (reduceMotion) {
-      section.classList.add('is-reduced-motion');
-      return () => section.classList.remove('is-reduced-motion');
-    }
+    if (reduceMotion) return undefined;
 
     const ctx = gsap.context(() => {
-      const headingEyebrow = '.company-development-eyebrow';
-      const headingTitle = '.company-development-heading h2';
-      const headingLead = '.company-development-heading p:not(.company-development-eyebrow)';
       const timelinePath = '.company-development-timeline';
       const vectorLayer = '.company-development-curve';
       const labels = '.development-milestone';
 
-      gsap.set(headingEyebrow, { autoAlpha: 0, y: 36 });
-      gsap.set(headingTitle, {
-        autoAlpha: 0,
-        y: 118,
-        scale: 1.18,
-        clipPath: 'inset(0 0 100% 0)',
-        filter: 'blur(10px)',
-        transformOrigin: '0% 100%',
-      });
-      gsap.set(headingLead, { autoAlpha: 0, y: 42, filter: 'blur(8px)' });
       gsap.set(timelinePath, { clipPath: 'inset(0 100% 0 0)' });
       gsap.set(vectorLayer, { autoAlpha: 0 });
       gsap.set(labels, { autoAlpha: 0, y: 24 });
@@ -915,47 +957,13 @@ function App() {
         },
       })
         .to(
-          headingTitle,
-          {
-            autoAlpha: 1,
-            y: 0,
-            scale: 1,
-            clipPath: 'inset(0 0 0% 0)',
-            filter: 'blur(0px)',
-            duration: 1.2,
-            ease: 'power4.out',
-          },
-          0,
-        )
-        .to(
-          headingEyebrow,
-          {
-            autoAlpha: 1,
-            y: 0,
-            duration: 0.95,
-            ease: 'power3.out',
-          },
-          0.18,
-        )
-        .to(
-          headingLead,
-          {
-            autoAlpha: 1,
-            y: 0,
-            filter: 'blur(0px)',
-            duration: 1.05,
-            ease: 'power3.out',
-          },
-          0.45,
-        )
-        .to(
           timelinePath,
           {
             clipPath: 'inset(0 0% 0 0)',
             duration: 1.4,
             ease: 'power2.inOut',
           },
-          0.58,
+          0,
         )
         .to(
           vectorLayer,
@@ -964,7 +972,7 @@ function App() {
             duration: 0.6,
             ease: 'power1.out',
           },
-          1.38,
+          0.8,
         )
         .to(
           labels,
@@ -973,7 +981,7 @@ function App() {
             duration: 1.5,
             ease: 'power3.out',
           },
-          2.08,
+          1.5,
         )
         .to(
           labels,
@@ -982,7 +990,7 @@ function App() {
             duration: 1.2,
             ease: 'power2.out',
           },
-          2.38,
+          1.8,
         );
     }, section);
 
@@ -993,14 +1001,9 @@ function App() {
     const section = workingEnvironmentRef.current;
     if (!section) return undefined;
 
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        setEnvironmentVideosEnabled(true);
-        observer.disconnect();
-      },
-      { rootMargin: '80% 0px' },
-    );
+    const observer = new IntersectionObserver(([entry]) => {
+      setEnvironmentVideosEnabled(entry.isIntersecting && entry.intersectionRatio > 0);
+    }, { threshold: [0, 0.01] });
 
     observer.observe(section);
     return () => observer.disconnect();
@@ -1027,7 +1030,7 @@ function App() {
 
     const ctx = gsap.context(() => {
       const revealBlocks = gsap.utils.toArray(
-        '.services-section .services-heading, .projects-section .section-heading, .working-environment-section .working-environment-heading, .careers-section .careers-heading, .contact-section .contact-panel',
+        '.services-section .services-heading, .projects-section .section-heading, .working-environment-section .working-environment-heading, .careers-section .careers-heading',
       );
 
       revealBlocks.forEach((block, index) => {
@@ -1035,7 +1038,7 @@ function App() {
         const eyebrow = block.querySelector('.eyebrow');
         const title = block.querySelector('h2');
         const supporting = Array.from(
-          block.querySelectorAll('p:not(.eyebrow), .primary-action'),
+          block.querySelectorAll('p:not(.eyebrow)'),
         );
 
         gsap.set(eyebrow, { autoAlpha: 0, y: 34 });
@@ -1102,14 +1105,12 @@ function App() {
           autoAlpha: 0,
           y: 96,
           scale: 0.965,
-          filter: 'blur(14px)',
           clipPath: 'inset(12% 0 12% 0)',
         },
         {
           autoAlpha: 1,
           y: 0,
           scale: 1,
-          filter: 'blur(0px)',
           clipPath: 'inset(0% 0 0% 0)',
           duration: 1.45,
           ease: 'power4.out',
@@ -1255,7 +1256,7 @@ function App() {
       </header>
 
       <main aria-hidden={isEnergyModalOpen || Boolean(activeCareer || exitingCareerPosition) || undefined}>
-        <section id="home" className="hero section-screen" aria-labelledby="hero-title">
+        <section id="home" className="hero" aria-labelledby="hero-title">
           <div className="hero-aurora-backdrop" aria-hidden="true">
             <Aurora
               colorStops={heroAuroraColorStops}
@@ -1318,7 +1319,7 @@ function App() {
               loop
               muted
               playsInline
-              preload="auto"
+              preload="metadata"
             />
             <div className="company-profile-brand">
               <h2 id="company-profile-title">冠德数智科技</h2>
@@ -1534,6 +1535,8 @@ function App() {
                     || transitionIndex === activeEnvironmentIndex - 1
                   );
 
+                  if (!environmentVideosEnabled || !isAdjacentTransition) return null;
+
                   return (
                     <video
                       key={videoKey}
@@ -1545,13 +1548,13 @@ function App() {
                         }
                       }}
                       className={`working-environment-video${activeEnvironmentVideo === videoKey ? ' is-active' : ''}`}
-                      src={environmentVideosEnabled ? transition[`${direction}Src`] : undefined}
+                      src={transition[`${direction}Src`]}
                       aria-hidden="true"
                       disablePictureInPicture
                       disableRemotePlayback
                       muted
                       playsInline
-                      preload={environmentVideosEnabled && isAdjacentTransition ? 'auto' : 'metadata'}
+                      preload="auto"
                       onLoadedData={(event) => {
                         event.currentTarget.defaultMuted = true;
                         event.currentTarget.muted = true;
@@ -1617,7 +1620,12 @@ function App() {
           </div>
         </section>
 
-        <section id="careers" className="careers-section" aria-labelledby="careers-title">
+        <section
+          ref={careersSectionRef}
+          id="careers"
+          className="careers-section"
+          aria-labelledby="careers-title"
+        >
           <div className="careers-stage">
             <div className="careers-heading">
               <p className="eyebrow">JOIN US</p>
@@ -1630,6 +1638,7 @@ function App() {
                 const isModalPlaceholder = activeCareer?.position === opening.position;
                 const isModalReturning = exitingCareerPosition === opening.position;
                 const isTransitionActive = isModalPlaceholder || isModalReturning;
+                const entryOffset = careerCardEntryOffsets[opening.position];
                 const cardLayoutId = `career-card-shell-${opening.position}`;
                 const imageLayoutId = `career-card-image-${opening.position}`;
                 const cardVisual = (
@@ -1642,7 +1651,7 @@ function App() {
                       layoutId={imageLayoutId}
                       transition={{
                         layout: {
-                          duration: prefersReducedMotion ? 0 : 0.6,
+                          duration: prefersReducedMotion ? 0 : 0.4,
                           ease: 'easeOut',
                         },
                       }}
@@ -1656,31 +1665,75 @@ function App() {
                 );
 
                 return (
-                  <button
+                  <motion.button
                     className={`career-card career-card--${opening.position} is-interactive ${isModalPlaceholder ? 'is-modal-placeholder' : ''} ${isModalReturning ? 'is-modal-returning' : ''}`.trim()}
                     key={opening.title}
                     type="button"
                     aria-label={`查看${opening.title}岗位详情`}
                     onClick={(event) => openCareerModal(opening, event)}
                     disabled={isTransitionActive || undefined}
-                    data-node-id={opening.cardNodeId}
+                    initial={prefersReducedMotion ? false : 'collapsed'}
+                    animate={careerCardsInView ? 'expanded' : 'collapsed'}
+                    variants={{
+                      collapsed: {
+                        borderWidth: 0.3,
+                        opacity: 0,
+                        x: isDesktopCareerLayout ? entryOffset.x : 0,
+                        y: isDesktopCareerLayout ? entryOffset.y : 0,
+                      },
+                      expanded: {
+                        borderWidth: 1,
+                        opacity: 1,
+                        x: 0,
+                        y: 0,
+                      },
+                    }}
+                    transition={prefersReducedMotion ? { duration: 0 } : careerCardEntryTransition}
+                    style={{
+                      borderColor: 'transparent',
+                      borderStyle: 'solid',
+                      transformOrigin: 'top left',
+                    }}
                   >
                     {!isModalPlaceholder ? (
                       <motion.span
                         className="career-card-shared-shell"
                         layoutId={cardLayoutId}
-                        style={{ borderRadius: 24 }}
+                        style={{
+                          borderColor: 'rgba(255, 255, 255, 0.16)',
+                          borderRadius: 'inherit',
+                          borderStyle: 'solid',
+                          borderWidth: 1,
+                        }}
                         transition={{
                           layout: {
-                            duration: prefersReducedMotion ? 0 : 0.6,
+                            duration: prefersReducedMotion ? 0 : 0.4,
                             ease: 'easeOut',
                           },
                         }}
                       >
-                        {cardVisual}
+                        <motion.span
+                          className="career-card-visual"
+                          initial={false}
+                          animate={careerCardsInView ? 'expanded' : 'collapsed'}
+                          variants={{
+                            collapsed: { scale: 0.3 },
+                            expanded: { scale: 1 },
+                          }}
+                          whileHover={careerCardsInView && !isTransitionActive ? {
+                            scale: 1.1,
+                            transition: {
+                              duration: prefersReducedMotion ? 0 : 0.26,
+                              ease: [0.22, 1, 0.36, 1],
+                            },
+                          } : undefined}
+                          transition={prefersReducedMotion ? { duration: 0 } : careerCardEntryTransition}
+                        >
+                          {cardVisual}
+                        </motion.span>
                       </motion.span>
                     ) : null}
-                  </button>
+                  </motion.button>
                 );
               })}
             </div>
@@ -1698,25 +1751,12 @@ function App() {
                 src="/character-look/frame_front.webp"
                 alt=""
               />
-              <span className="careers-character-sprite" />
+              <canvas className="careers-character-canvas" width="450" height="800" />
             </div>
             <div className="careers-fade" aria-hidden="true" />
           </div>
         </section>
 
-        <section id="about-us" className="contact-section page-section" aria-labelledby="contact-title">
-          <div className="container contact-panel">
-            <div>
-              <p className="eyebrow">Contact</p>
-              <h2 id="contact-title">关于我们</h2>
-              <p>欢迎围绕数字化转型、数智化研发、业务运营和项目合作进行沟通。</p>
-            </div>
-            <a className="primary-action" href="mailto:contact@example.com">
-              发起联系
-              <ArrowRight size={18} aria-hidden="true" />
-            </a>
-          </div>
-        </section>
       </main>
 
       <AnimatePresence onExitComplete={handleCareerModalExitComplete}>

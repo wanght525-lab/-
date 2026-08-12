@@ -44,7 +44,7 @@ export default function CareerModal({ opening, onClose, scale }) {
       initial={prefersReducedMotion ? false : { opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: prefersReducedMotion ? 0 : 0.6, ease: 'easeOut' }}
+      transition={{ duration: prefersReducedMotion ? 0 : 0.4, ease: 'easeOut' }}
       onPointerDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -52,7 +52,6 @@ export default function CareerModal({ opening, onClose, scale }) {
       <motion.div
         className="ui-designer-modal-sizer"
         layoutId={cardLayoutId}
-        data-node-id={opening.detailNodeId}
         style={{
           width: 640 * scale,
           height: 800 * scale,
@@ -60,7 +59,7 @@ export default function CareerModal({ opening, onClose, scale }) {
         }}
         transition={{
           layout: {
-            duration: prefersReducedMotion ? 0 : 0.6,
+            duration: prefersReducedMotion ? 0 : 0.4,
             ease: 'easeOut',
           },
         }}
@@ -84,7 +83,7 @@ export default function CareerModal({ opening, onClose, scale }) {
               layoutId={imageLayoutId}
               transition={{
                 layout: {
-                  duration: prefersReducedMotion ? 0 : 0.6,
+                  duration: prefersReducedMotion ? 0 : 0.4,
                   ease: 'easeOut',
                 },
               }}
